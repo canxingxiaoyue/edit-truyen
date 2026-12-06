@@ -413,6 +413,25 @@ async function syncStoriesFromDrive() {
         const res = await gdriveListStories();
         if (!res) return;
 
+        // Các truyện đã xóa ở máy nhưng còn sót trên Drive: không nhập lại, thử xóa lại
+        const tombs = getStoryTombstones();
+        if (tombs.length) {
+            const stillPending = [];
+            for (const t of tombs) {
+                const matches = res.stories.filter(rs => (t.driveFileId && rs.driveFileId === t.driveFileId) || (t.id && rs.id === t.id));
+                if (!matches.length) continue; // đã biến mất trên Drive -> bỏ khỏi danh sách chờ
+                let allOk = true;
+                for (const m of matches) {
+                    let ok = false;
+                    try { ok = await gdriveDeleteProject(m.driveFileId); } catch (e) {}
+                    if (!ok) allOk = false;
+                }
+                if (!allOk) stillPending.push(t);
+            }
+            setStoryTombstones(stillPending);
+            res.stories = res.stories.filter(rs => !tombs.some(t => (t.driveFileId && rs.driveFileId === t.driveFileId) || (t.id && rs.id === t.id)));
+        }
+
         res.stories.forEach(rs => {
             let st = localStoriesCache.find(s => s.driveFileId === rs.driveFileId)
                 || (rs.id && findStoryById(rs.id))
@@ -464,12 +483,35 @@ async function syncStoriesFromDrive() {
 }
 
 // XÓA CẢ TRUYỆN (file cha + toàn bộ chương)
+// Danh sách truyện đã xóa ở máy nhưng chưa xóa được trên Drive -> không cho "sống lại" khi đồng bộ, và thử xóa lại
+const DELETED_STORY_TOMBSTONES_KEY = 'deletedStoryTombstones';
+function getStoryTombstones() {
+    try { return JSON.parse(localStorage.getItem(DELETED_STORY_TOMBSTONES_KEY)) || []; } catch (e) { return []; }
+}
+function setStoryTombstones(list) {
+    try { localStorage.setItem(DELETED_STORY_TOMBSTONES_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function addStoryTombstone(st) {
+    const list = getStoryTombstones();
+    if (!list.some(t => t.id === st.id || (st.driveFileId && t.driveFileId === st.driveFileId))) {
+        list.push({ id: st.id, driveFileId: st.driveFileId || '', name: st.name });
+        setStoryTombstones(list);
+    }
+}
+
 async function deleteStoryEverywhere(st) {
     const items = getStoryItems(st.id);
-    if (isDriveOn() && st.driveFileId && typeof gdriveDeleteProject === 'function') {
+    if (isDriveOn() && typeof gdriveDeleteProject === 'function') {
         let ok = false;
-        try { ok = await gdriveDeleteProject(st.driveFileId); } catch (e) {}
-        if (!ok && !confirm(`Không xóa được file "${st.name}" trên Google Drive. Vẫn xóa truyện này khỏi máy?`)) return false;
+        try {
+            ok = (typeof gdriveDeleteStoryFiles === 'function')
+                ? await gdriveDeleteStoryFiles(st)
+                : (st.driveFileId ? await gdriveDeleteProject(st.driveFileId) : true);
+        } catch (e) {}
+        if (!ok) {
+            if (!confirm(`Không xóa được file "${st.name}" trên Google Drive. Vẫn xóa truyện này khỏi máy?`)) return false;
+            addStoryTombstone(st);
+        }
         for (const p of items) {
             try { await gdriveDeleteProject(p.id); } catch (e) {}
         }

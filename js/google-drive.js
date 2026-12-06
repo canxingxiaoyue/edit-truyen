@@ -388,16 +388,80 @@ async function gdriveGetProjectContent(fileId) {
     return null;
 }
 
+// Xóa file trên Drive. Trả về true nếu file đã biến mất (kể cả khi file vốn không còn: 404).
+// Tự thử lại khi token hết hạn / lỗi mạng / quá tải, và dự phòng bằng cách chuyển vào thùng rác.
 async function gdriveDeleteProject(fileId) {
-    const token = await getValidToken();
-    if (!token) return false;
+    if (!fileId) return true;
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+    let refreshed = false;
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+        const token = await getValidToken();
+        if (!token) { await wait(800); continue; }
+        try {
+            const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok || res.status === 404) return true;
+            console.warn('[Drive] Xóa file thất bại, mã lỗi:', res.status, fileId);
+            if (res.status === 401 && !refreshed) {
+                refreshed = true;
+                accessToken = null;
+                tokenExpiresAt = 0;
+                continue;
+            }
+            if (res.status === 401 || res.status === 403 || res.status === 429 || res.status >= 500) {
+                await wait(700 * (attempt + 1));
+                continue;
+            }
+            break;
+        } catch (e) {
+            await wait(700 * (attempt + 1));
+        }
+    }
+
+    // Dự phòng: chuyển file vào thùng rác (cũng khiến file biến mất khỏi danh sách của app)
     try {
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}`, {
-            method: 'DELETE',
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        return res.ok;
-    } catch (e) { return false; }
+        const token = await getValidToken();
+        if (token) {
+            const r = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}`, {
+                method: 'PATCH',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ trashed: true })
+            });
+            if (r.ok || r.status === 404) return true;
+        }
+    } catch (e) {}
+    return false;
+}
+
+// Xóa TẤT CẢ file Drive của một truyện: file theo driveFileId đã lưu + mọi file cùng storyId
+// (phòng trường hợp driveFileId cũ/sai hoặc có file trùng làm truyện "sống lại" sau khi xóa).
+async function gdriveDeleteStoryFiles(st) {
+    const ids = new Set();
+    if (st.driveFileId) ids.add(st.driveFileId);
+
+    const token = await getValidToken();
+    if (token && st.id) {
+        try {
+            const q = `trashed=false and appProperties has { key='kind' and value='story' } and appProperties has { key='storyId' and value='${String(st.id).replace(/'/g, "\\'")}' }`;
+            const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)&pageSize=100`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                (data.files || []).forEach(f => ids.add(f.id));
+            }
+        } catch (e) {}
+    }
+
+    let allOk = true;
+    for (const id of ids) {
+        const ok = await gdriveDeleteProject(id);
+        if (!ok) allOk = false;
+    }
+    return allOk;
 }
 
 // =========================================================================

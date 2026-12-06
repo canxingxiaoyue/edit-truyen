@@ -17,7 +17,7 @@ if (!metadata || typeof metadata !== 'object') {
         title: '',
         characters: [{ c1: '', c2: '', c3: '', c4: '', c5: '' }],
         pronouns: [{ c1: '', c2: '', c3: '', c4: '', c5: '' }],
-        terms: [{ c1: '', c2: '' }]
+        terms: [{ c1: '', c2: '', c3: '' }]
     };
 }
 
@@ -77,6 +77,54 @@ var metaSearchQuery = '';
         .warning-item { cursor: pointer; color: #b45309; padding: 4px; border-radius: 4px; transition: 0.2s; display: block; }
         .warning-item:hover { background: rgba(245, 158, 11, 0.2); }
         .warning-item b { display: inline-block; width: 60px; }
+
+        /* ===== Bảng Thống nhất từ ngữ (3 cột: Từ gốc | Cách dịch | Ghi chú) ===== */
+        .term-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; table-layout: fixed; font-size: 0.92rem; }
+        .term-table col.tc-src { width: 26%; } .term-table col.tc-vi { width: 30%; } .term-table col.tc-del { width: 38px; }
+        .term-table th { position: sticky; top: 0; z-index: 2; text-align: left; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--info-header-text, #475569); background: var(--info-yellow-bg, #fff2cc); border-radius: 6px; }
+        .term-table td { padding: 0 3px; vertical-align: top; background: var(--bg-color, #f8fafc); border-top: 1px solid var(--border-color, #e2e8f0); border-bottom: 1px solid var(--border-color, #e2e8f0); }
+        .term-table td:first-child { border-left: 1px solid var(--border-color, #e2e8f0); border-radius: 8px 0 0 8px; padding-left: 6px; }
+        .term-table td:last-child { border-right: 1px solid var(--border-color, #e2e8f0); border-radius: 0 8px 8px 0; }
+        .term-table tr.term-row { cursor: pointer; }
+        .term-table tr.term-row:hover td { border-color: var(--btn-warning, #f59e0b); }
+        .term-table tr.term-row.active-info-card td { background: rgba(245, 158, 11, 0.10); border-color: var(--btn-warning, #f59e0b); }
+        .term-table .term-cell { margin: 4px 0; }
+        .term-table .term-del-cell { text-align: center; vertical-align: middle; padding: 0; }
+
+        /* ===== Khung xem trước trước khi lưu ===== */
+        .prose-preview-box { max-height: 46vh; }
+        .pv-summary { font-size: 13.5px; margin-bottom: 10px; }
+        .pv-warn { color: #b45309; }
+        .pv-error { color: #ef4444; font-weight: bold; padding: 10px; }
+        .pv-title-row { margin-bottom: 8px; }
+        .pv-section { margin-bottom: 10px; border: 1px solid var(--border-color, #e2e8f0); border-radius: 8px; overflow: hidden; }
+        .pv-section > summary { cursor: pointer; padding: 7px 12px; font-weight: 700; font-size: 13.5px; user-select: none; color: var(--info-header-text, inherit); }
+        .pv-section > :not(summary) { margin: 8px; }
+        .pv-green > summary { background: var(--info-green-bg, #e2efda); }
+        .pv-pink > summary { background: var(--info-pink-bg, #fce4ec); }
+        .pv-yellow > summary { background: var(--info-yellow-bg, #fff2cc); }
+        .pv-unclassified > summary { background: rgba(245, 158, 11, 0.25); }
+        .pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+        .pv-card { border: 1px solid var(--border-color, #e2e8f0); border-radius: 8px; padding: 8px 10px; background: var(--bg-color, #f8fafc); }
+        .pv-card-h { font-weight: 700; font-size: 13px; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px dashed var(--border-color, #e2e8f0); }
+        .pv-field { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; font-size: 12px; }
+        .pv-field > span { font-weight: 600; opacity: .8; }
+        .pv-field input, .pv-field textarea, .pv-table input { width: 100%; box-sizing: border-box; padding: 4px 7px; font: inherit; font-size: 13px; color: inherit; background: var(--header-bg, #fff); border: 1px solid var(--border-color, #cbd5e1); border-radius: 6px; outline: none; resize: vertical; }
+        .pv-field input:focus, .pv-field textarea:focus, .pv-table input:focus, .pv-un-select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+        .pv-table { width: calc(100% - 16px); border-collapse: collapse; table-layout: fixed; }
+        .pv-table th { text-align: left; font-size: 12px; padding: 4px 6px; }
+        .pv-table td { padding: 2px 3px; }
+        .pv-un-hint { font-size: 12px; color: gray; margin-bottom: 6px; }
+        .pv-un-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 6px 8px; border: 1px dashed #f59e0b; border-radius: 6px; margin-bottom: 6px; background: rgba(245, 158, 11, 0.06); }
+        .pv-un-info { min-width: 0; flex: 1; }
+        .pv-un-text { font-size: 13px; word-break: break-word; white-space: pre-wrap; }
+        .pv-un-reason { font-size: 11px; color: gray; margin-top: 2px; }
+        .pv-un-select { flex: 0 0 210px; max-width: 45%; padding: 5px 6px; font-size: 12.5px; border: 1px solid var(--border-color, #cbd5e1); border-radius: 6px; background: var(--header-bg, #fff); color: inherit; }
+        @media (max-width: 640px) {
+            .pv-un-row { flex-direction: column; align-items: stretch; }
+            .pv-un-select { flex-basis: auto; max-width: 100%; }
+            .term-table col.tc-src { width: 30%; } .term-table col.tc-vi { width: 34%; }
+        }
     `;
 })();
 
@@ -96,7 +144,8 @@ function normalizeMetadata(imported) {
         title: imported.title || '',
         characters: (imported.characters || []).map(item => ({ c1: item.c1||item.cn||'', c2: item.c2||item.vi||'', c3: item.c3||item.called||'', c4: item.c4||item.desc||'', c5: item.c5||item.pronoun3||'' })),
         pronouns: (imported.pronouns || []).map(item => ({ c1: item.c1||item.a||'', c2: item.c2||item.b||'', c3: item.c3||item.ab||'', c4: item.c4||item.ba||'', c5: item.c5||item.note||'' })),
-        terms: (imported.terms || []).map(item => ({ c1: item.c1||item.orig||'', c2: item.c2||item.changed||'' }))
+        // c1 = Từ gốc, c2 = Cách dịch, c3 = Ghi chú (trường mới, dữ liệu cũ không có c3 vẫn đọc bình thường)
+        terms: (imported.terms || []).map(item => ({ c1: item.c1||item.orig||'', c2: item.c2||item.changed||'', c3: item.c3||item.note||'' }))
     };
 }
 
@@ -237,26 +286,33 @@ function renderPronouns() {
 function renderTerms() {
     const c = document.getElementById('body-terms'); if (!c) return;
     c.innerHTML = ''; let match = 0;
+    const table = document.createElement('table'); table.className = 'term-table';
+    table.innerHTML = '<colgroup><col class="tc-src"><col class="tc-vi"><col class="tc-note"><col class="tc-del"></colgroup>'
+        + '<thead><tr><th>Từ gốc</th><th>Cách dịch</th><th>Ghi chú</th><th></th></tr></thead>';
+    const tbody = document.createElement('tbody'); table.appendChild(tbody);
     (metadata.terms||[]).forEach((term, idx) => {
         const q = searchTermsQuery || metaSearchQuery;
-        if (q && !matchSearch(term.c1,q) && !matchSearch(term.c2,q)) return;
+        if (q && !matchSearch(term.c1,q) && !matchSearch(term.c2,q) && !matchSearch(term.c3,q)) return;
         match++;
-        const div = document.createElement('div'); div.className = `term-line-item ${activeInfoRows.terms === idx ? 'active-info-card' : ''}`;
-        div.onclick = () => selectInfoCard(div, 'terms', idx);
-        div.innerHTML = `
-            <div class="term-part-cn" contenteditable="true" data-f="c1">${term.c1}</div><span class="term-equal-sign">=</span>
-            <div class="term-part-vi" contenteditable="true" data-f="c2">${term.c2}</div><button class="btn-card-del">🗑️</button>
+        const tr = document.createElement('tr'); tr.className = `term-row ${activeInfoRows.terms === idx ? 'active-info-card' : ''}`;
+        tr.onclick = () => selectInfoCard(tr, 'terms', idx);
+        tr.innerHTML = `
+            <td><div class="meta-field-value term-cell" contenteditable="true" data-f="c1">${term.c1||''}</div></td>
+            <td><div class="meta-field-value term-cell" contenteditable="true" data-f="c2">${term.c2||''}</div></td>
+            <td><div class="meta-field-value term-cell" contenteditable="true" data-f="c3">${term.c3||''}</div></td>
+            <td class="term-del-cell"><button class="btn-card-del" title="Xóa thuật ngữ này">🗑️</button></td>
         `;
-        div.querySelectorAll('[contenteditable]').forEach(el => el.addEventListener('input', e => { metadata.terms[idx][e.target.dataset.f] = e.target.innerHTML; handleMetaTypingInput(); debounceMetaSave(); }));
-        div.querySelector('.btn-card-del').addEventListener('click', e => { e.stopPropagation(); deleteTermRow(idx); });
-        c.appendChild(div);
+        tr.querySelectorAll('[contenteditable]').forEach(el => el.addEventListener('input', e => { metadata.terms[idx][e.target.dataset.f] = e.target.innerHTML; handleMetaTypingInput(); debounceMetaSave(); }));
+        tr.querySelector('.btn-card-del').addEventListener('click', e => { e.stopPropagation(); deleteTermRow(idx); });
+        tbody.appendChild(tr);
     });
     if (match===0 && metadata.terms.length>0) c.innerHTML = '<div class="meta-no-result">🔍 Không tìm thấy từ ngữ phù hợp.</div>';
+    else c.appendChild(table);
 }
 
 function addCharacterRow() { saveMetaUndoState(); metadata.characters.push({c1:'',c2:'',c3:'',c4:'',c5:''}); activeInfoRows.characters = metadata.characters.length - 1; debounceMetaSave(); renderCharacters(); const c = document.getElementById('body-characters'); if(c) c.scrollTop = c.scrollHeight; }
 function addPronounRow() { saveMetaUndoState(); metadata.pronouns.push({c1:'',c2:'',c3:'',c4:'',c5:''}); activeInfoRows.pronouns = metadata.pronouns.length - 1; debounceMetaSave(); renderPronouns(); const c = document.getElementById('body-pronouns'); if(c) c.scrollTop = c.scrollHeight; }
-function addTermRow() { saveMetaUndoState(); metadata.terms.push({c1:'',c2:''}); activeInfoRows.terms = metadata.terms.length - 1; debounceMetaSave(); renderTerms(); const c = document.getElementById('body-terms'); if(c) c.scrollTop = c.scrollHeight; }
+function addTermRow() { saveMetaUndoState(); metadata.terms.push({c1:'',c2:'',c3:''}); activeInfoRows.terms = metadata.terms.length - 1; debounceMetaSave(); renderTerms(); const c = document.getElementById('body-terms'); if(c) c.scrollTop = c.scrollHeight; }
 
 function deleteCharacterRow(targetIndex = null) {
     const idx = targetIndex !== null ? targetIndex : activeInfoRows.characters;
@@ -278,7 +334,7 @@ function deleteTermRow(targetIndex = null) {
     const idx = targetIndex !== null ? targetIndex : activeInfoRows.terms;
     if (idx >= 0 && idx < metadata.terms.length && confirm(`Xóa từ ngữ này?`)) {
         saveMetaUndoState(); metadata.terms.splice(idx, 1);
-        if (metadata.terms.length === 0) metadata.terms.push({c1:'',c2:''});
+        if (metadata.terms.length === 0) metadata.terms.push({c1:'',c2:'',c3:''});
         activeInfoRows.terms = -1; debounceMetaSave(); renderTerms();
     }
 }
@@ -294,79 +350,222 @@ async function copyTextSafely(text, msg) {
     } catch(e){}
 }
 function getFormattedCharactersText() {
-    let lines = ['1. Nhân vật trong truyện\n'];
-    (metadata.characters||[]).forEach((c, i) => lines.push(`Nhân vật ${i+1}\nTên tiếng Trung: ${extractCleanText(c.c1)}\nTên tiếng Việt: ${extractCleanText(c.c2)}\nNgôi thứ 3 người khác gọi: ${extractCleanText(c.c3)}\nMiêu tả nhân vật: ${extractCleanText(c.c4)}\nNgôi thứ ba: ${extractCleanText(c.c5)}\n`));
-    return lines.join('\n').trim();
+    const out = ['1. Nhân vật trong truyện', ''];
+    let n = 0;
+    (metadata.characters||[]).forEach(c => {
+        if (![c.c1, c.c2, c.c3, c.c4, c.c5].some(v => extractCleanText(v))) return;
+        n++;
+        out.push(`Nhân vật ${n}`,
+            `- Tên tiếng Trung: ${extractCleanText(c.c1)}`,
+            `- Tên tiếng Việt: ${extractCleanText(c.c2)}`,
+            `- Ngôi thứ 3 người khác gọi: ${extractCleanText(c.c3)}`,
+            `- Miêu tả nhân vật: ${extractCleanText(c.c4)}`,
+            `- Ngôi thứ ba: ${extractCleanText(c.c5)}`, '');
+    });
+    return out.join('\n').trim();
 }
 function getFormattedPronounsText() {
-    let lines = ['2. Xưng hô\n'];
-    (metadata.pronouns||[]).forEach((p, i) => { lines.push(`Cặp xưng hô ${i+1}\nA: ${extractCleanText(p.c1)}\nB: ${extractCleanText(p.c2)}\nA-B: ${extractCleanText(p.c3)}\nB-A: ${extractCleanText(p.c4)}`); if(p.c5) lines.push(`Ghi chú: ${extractCleanText(p.c5)}`); lines.push(''); });
-    return lines.join('\n').trim();
+    const out = ['2. Xưng hô', ''];
+    let n = 0;
+    (metadata.pronouns||[]).forEach(p => {
+        if (![p.c1, p.c2, p.c3, p.c4, p.c5].some(v => extractCleanText(v))) return;
+        n++;
+        out.push(`Cặp xưng hô ${n}`,
+            `- A: ${extractCleanText(p.c1)}`,
+            `- B: ${extractCleanText(p.c2)}`,
+            `- A-B: ${extractCleanText(p.c3)}`,
+            `- B-A: ${extractCleanText(p.c4)}`);
+        if (extractCleanText(p.c5)) out.push(`- Ghi chú: ${extractCleanText(p.c5)}`);
+        out.push('');
+    });
+    return out.join('\n').trim();
 }
 function getFormattedTermsText() {
-    let lines = ['3. Thống nhất từ ngữ\n'];
-    (metadata.terms||[]).forEach(t => lines.push(`${extractCleanText(t.c1)} = ${extractCleanText(t.c2)}`));
-    return lines.join('\n').trim();
+    const cell = v => extractCleanText(v).replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
+    const out = ['3. Thống nhất từ ngữ', '', '| Từ gốc | Cách dịch | Ghi chú |', '|---|---|---|'];
+    (metadata.terms||[]).forEach(t => {
+        if (![t.c1, t.c2, t.c3].some(v => extractCleanText(v))) return;
+        out.push(`| ${cell(t.c1)} | ${cell(t.c2)} | ${cell(t.c3)} |`);
+    });
+    return out.join('\n').trim();
 }
 function getFormattedAllMetadataText() {
-    return [`Tên truyện: ${metadata.title||'Chưa đặt tên'}\n\n1. Nhân vật trong truyện\n` + getFormattedCharactersText(), getFormattedPronounsText(), getFormattedTermsText()].join('\n\n');
+    return [`Tên truyện: ${metadata.title || ''}`, getFormattedCharactersText(), getFormattedPronounsText(), getFormattedTermsText()].join('\n\n');
+}
+// Bảng thuật ngữ dạng Map(từ gốc -> {vi, note}) để các chức năng xử lý bản dịch có thể ưu tiên tra cứu
+function getGlossaryMap() {
+    const map = new Map();
+    (metadata.terms||[]).forEach(t => {
+        const src = extractCleanText(t.c1);
+        if (src) map.set(src, { vi: extractCleanText(t.c2), note: extractCleanText(t.c3) });
+    });
+    return map;
 }
 
 // ================= TÍNH NĂNG 2: 📄 TEXT TẠO BẢNG (PARSER MẠNH MẼ - ĐÃ SỬA warnings) =================
+// ================= PHÂN TÍCH VĂN BẢN THEO MẪU 3 PHẦN (Nhân vật / Xưng hô / Thống nhất từ ngữ) =================
+function escapeHtmlText(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+// Chuẩn hóa nhãn để so khớp: bỏ dấu, hạ chữ thường, "3" -> "ba", gộp các kiểu gạch ngang ("A - B", "A–B" -> "a-b")
+function normLabel(s) {
+    return stripAccents(String(s || '').replace(/\*\*|__|`/g, ''))
+        .replace(/\s*[-–—−]\s*/g, '-').replace(/\b3\b/g, 'ba').replace(/\s+/g, ' ').trim();
+}
+
+// Nhận diện dòng tiêu đề phân vùng: 1 = Nhân vật, 2 = Xưng hô, 3 = Thống nhất từ ngữ
+function detectSectionHeading(t) {
+    const s = stripAccents(String(t || '').replace(/[*_`#]/g, '')).replace(/\s+/g, ' ').trim().replace(/[:：]\s*$/, '').trim();
+    const body = s.replace(/^(?:phan\s*\d+\s*[:.\-)]*\s*|\d+\s*[.):\-]\s*|[ivx]+\s*[.):]\s*)/, '').trim();
+    if (/^nhan vat(?: trong truyen)?$/.test(body)) return 1;
+    if (/^(?:bang )?xung ho$/.test(body)) return 2;
+    if (/^(?:bang )?(?:thong nhat tu ngu|thuat ngu|tu ngu)$/.test(body)) return 3;
+    return 0;
+}
+
+function charFieldKey(ln) {
+    if (ln.includes('nguoi khac goi')) return 'c3';
+    if (ln === 'ten tieng trung') return 'c1';
+    if (ln === 'ten tieng viet') return 'c2';
+    if (ln === 'mieu ta nhan vat' || ln === 'mieu ta') return 'c4';
+    if (ln === 'ngoi thu ba') return 'c5';
+    return '';
+}
+function pronounFieldKey(ln) {
+    if (ln === 'a') return 'c1';
+    if (ln === 'b') return 'c2';
+    if (ln === 'a-b') return 'c3';
+    if (ln === 'b-a') return 'c4';
+    if (ln === 'ghi chu') return 'c5';
+    return '';
+}
+
+// Trả về { success, data:{title, characters, pronouns, terms}, unclassified:[{line,text,reason,section,owner,dest}] }
+// Giá trị trả về là văn bản thuần (chưa escape HTML); việc escape thực hiện khi ghi vào bảng.
 function parseMetadataProse(text) {
     if (!text || !text.trim()) return { success: false, message: 'Nội dung đang trống!' };
-    const lines = text.replace(/\r\n/g, '\n').split('\n');
-    let title = '', chars = [], pros = [], terms = [];
-    let warnings = []; // KHỞI TẠO ĐÚNG TÊN BIẾN warnings
-    let sec = 0, cChar = null, cPro = null;
+    const lines = text.normalize('NFC').replace(/\r\n?/g, '\n').split('\n');
+    const blankC = () => ({ c1: '', c2: '', c3: '', c4: '', c5: '' });
+    const blankT = () => ({ c1: '', c2: '', c3: '' });
+    let title = '', chars = [], pros = [], terms = [], unclassified = [];
+    let sec = 0, cChar = null, cPro = null, lastField = '', termCols = null;
+
+    const ownerIdx = () => sec === 1 ? chars.length - 1 : sec === 2 ? pros.length - 1 : sec === 3 ? terms.length - 1 : -1;
+    const addUn = (i, txt, reason) => { unclassified.push({ line: i + 1, text: txt, reason, section: sec, owner: ownerIdx(), dest: '' }); lastField = ''; };
+    const startChar = () => { cChar = blankC(); chars.push(cChar); lastField = ''; };
+    const startPro = () => { cPro = blankC(); pros.push(cPro); lastField = ''; };
 
     for (let i = 0; i < lines.length; i++) {
-        const raw = lines[i], trm = raw.trim();
-        if (!trm) continue;
-        
-        if (/^Tên truyện\s*:/i.test(trm)) { title = trm.slice(trm.indexOf(':') + 1).trim(); continue; }
-        if (/^1\.\s*Nhân vật trong truyện/i.test(trm)) { sec = 1; cChar = null; continue; }
-        if (/^2\.\s*Xưng hô/i.test(trm)) { sec = 2; cPro = null; continue; }
-        if (/^3\.\s*Thống nhất từ ngữ/i.test(trm)) { sec = 3; continue; }
+        let t = lines[i].replace(/^\uFEFF/, '').replace(/\u00a0/g, ' ').trim().replace(/^#{1,6}\s*/, '');
+        if (!t) continue;
+        if (/^(?:[-*_=~]\s*){3,}$/.test(t)) continue;                 // đường kẻ ngang ---, ***
+        t = t.replace(/\*\*/g, '');
+        const tb = t.replace(/^[-*•·+–—]\s*/, '').trim();            // bỏ dấu gạch đầu dòng
+        if (!tb) continue;
+        const tn = stripAccents(tb);
 
-        if (sec === 1) {
-            if (/^Nhân vật\s+\d+/i.test(trm)) { cChar = {c1:'',c2:'',c3:'',c4:'',c5:''}; chars.push(cChar); continue; }
-            if (!cChar && /^Tên tiếng Trung\s*:/i.test(trm)) { cChar = {c1:'',c2:'',c3:'',c4:'',c5:''}; chars.push(cChar); }
-            const col = raw.indexOf(':');
-            if (col !== -1 && cChar) {
-                const l = raw.slice(0, col).trim().toLowerCase(), v = raw.slice(col + 1).trim();
-                if (l.includes('tiếng trung')) cChar.c1 = v; else if (l.includes('tiếng việt')) cChar.c2 = v;
-                else if (l.includes('người khác gọi')) cChar.c3 = v; else if (l.includes('miêu tả')) cChar.c4 = v;
-                else if (l.includes('ngôi thứ 3') || l.includes('ngôi thứ ba')) cChar.c5 = v;
-                else warnings.push({ line: i+1, msg: `Nhãn trường không xác định: "${trm}"` });
-            } continue;
-        }
+        // 1) Tiêu đề phân vùng lớn
+        const head = detectSectionHeading(tb);
+        if (head) { sec = head; cChar = null; cPro = null; lastField = ''; continue; }
 
-        if (sec === 2) {
-            if (/^Cặp xưng hô\s+\d+/i.test(trm)) { cPro = {c1:'',c2:'',c3:'',c4:'',c5:''}; pros.push(cPro); continue; }
-            if (!cPro && /^A\s*:/i.test(trm)) { cPro = {c1:'',c2:'',c3:'',c4:'',c5:''}; pros.push(cPro); }
-            const col = raw.indexOf(':');
-            if (col !== -1 && cPro) {
-                const l = raw.slice(0, col).trim().toUpperCase(), v = raw.slice(col + 1).trim();
-                if (l === 'A') cPro.c1 = v; else if (l === 'B') cPro.c2 = v;
-                else if (l === 'A-B' || l === 'A - B') cPro.c3 = v; else if (l === 'B-A' || l === 'B - A') cPro.c4 = v;
-                else if (l.includes('GHI CHÚ') || l.includes('GHI CHU')) cPro.c5 = v;
-                else warnings.push({ line: i+1, msg: `Nhãn trường không xác định: "${trm}"` });
-            } continue;
-        }
-
-        if (sec === 3) {
-            const eq = trm.indexOf('=');
-            if (eq > 0) { terms.push({ c1: trm.slice(0, eq).trim(), c2: trm.slice(eq + 1).trim() }); }
-            else warnings.push({ line: i+1, msg: `Thiếu dấu "=" phân tách Hán Việt: "${trm}"` });
+        // 2) Tiêu đề từng đối tượng (tự chuyển phân vùng nếu thiếu tiêu đề mục lớn)
+        let mh = tn.match(/^nhan vat\s*\d+\s*[:：]?\s*/);
+        if (mh) {
+            sec = 1; startChar();
+            const rest = tb.slice(mh[0].length).trim();
+            if (rest) addUn(i, rest, 'Nội dung nằm cùng dòng với tiêu đề "Nhân vật"');
             continue;
         }
-        
-        warnings.push({ line: i+1, msg: `Dòng nằm ngoài các phân vùng mục 1, 2, 3: "${trm}"` });
+        mh = tn.match(/^cap xung ho\s*\d+\s*[:：]?\s*/);
+        if (mh) {
+            sec = 2; startPro();
+            const rest = tb.slice(mh[0].length).trim();
+            if (rest) addUn(i, rest, 'Nội dung nằm cùng dòng với tiêu đề "Cặp xưng hô"');
+            continue;
+        }
+        if (/^\|\s*tu goc\s*\|/.test(tn)) { sec = 3; }
+
+        const ci = tb.search(/[:：]/);
+        const label = ci >= 0 ? tb.slice(0, ci) : '';
+        const val = ci >= 0 ? tb.slice(ci + 1).trim() : '';
+        const ln = ci >= 0 ? normLabel(label) : '';
+
+        // 3) Tên truyện
+        if (ci >= 0 && (ln === 'ten truyen' || ln === 'truyen')) {
+            if (!val) continue;
+            if (!title) title = val; else addUn(i, tb, 'Có nhiều hơn một dòng "Tên truyện"');
+            continue;
+        }
+
+        // Chưa có tiêu đề mục lớn: tự suy ra phân vùng từ nhãn trường đặc trưng
+        if (sec === 0 && ci >= 0) {
+            if (charFieldKey(ln)) sec = 1;
+            else if (['a', 'b', 'a-b', 'b-a'].includes(ln)) sec = 2;
+        }
+
+        // 4) Phần 1: Nhân vật
+        if (sec === 1) {
+            const f = ci >= 0 ? charFieldKey(ln) : '';
+            if (f) {
+                if (!cChar || (f === 'c1' && cChar.c1 !== '')) startChar();   // tự nhận diện nhân vật mới
+                if (cChar[f] !== '') { addUn(i, tb, 'Trường bị lặp trong cùng một nhân vật'); continue; }
+                cChar[f] = val; lastField = f; continue;
+            }
+            if (ci < 0 && cChar && lastField === 'c4') { cChar.c4 = cChar.c4 ? cChar.c4 + '\n' + tb : tb; continue; }  // mô tả nhiều dòng
+            addUn(i, tb, ci >= 0 ? `Nhãn trường không xác định: "${label.trim()}"` : 'Dòng không thuộc trường nào của nhân vật');
+            continue;
+        }
+
+        // 5) Phần 2: Xưng hô (giữ nguyên chiều A-B và B-A, không đảo/gộp)
+        if (sec === 2) {
+            const f = ci >= 0 ? pronounFieldKey(ln) : '';
+            if (f) {
+                if (!cPro || (f === 'c1' && cPro.c1 !== '')) startPro();
+                if (cPro[f] !== '') { addUn(i, tb, 'Trường bị lặp trong cùng một cặp xưng hô'); continue; }
+                cPro[f] = val; lastField = f; continue;
+            }
+            if (ci < 0 && cPro && lastField === 'c5') { cPro.c5 = cPro.c5 ? cPro.c5 + '\n' + tb : tb; continue; }
+            addUn(i, tb, ci >= 0 ? `Nhãn trường không xác định: "${label.trim()}"` : 'Dòng không thuộc trường nào của cặp xưng hô');
+            continue;
+        }
+
+        // 6) Phần 3: Thống nhất từ ngữ (bảng markdown | tab | "gốc = dịch")
+        if (sec === 3) {
+            let cells = null;
+            if (t.includes('\t')) cells = t.split('\t');
+            else if (tb.includes('|')) {
+                cells = tb.replace(/\\\|/g, '\u0001').replace(/^\|/, '').replace(/\|\s*$/, '').split('|').map(c => c.replace(/\u0001/g, '|'));
+            } else {
+                const eq = tb.indexOf('=');
+                if (eq > 0) cells = [tb.slice(0, eq), tb.slice(eq + 1)];
+            }
+            if (!cells) { addUn(i, tb, 'Không đúng dạng bảng (| Từ gốc | Cách dịch | Ghi chú |) hoặc "gốc = dịch"'); continue; }
+            cells = cells.map(c => c.trim());
+            if (cells.every(c => /^:?-{2,}:?$/.test(c) || c === '')) { if (cells.some(c => c)) continue; }   // dòng kẻ của bảng
+            const hdr = cells.map(c => {
+                const n = normLabel(c);
+                if (/^(tu goc|goc|nguyen van|han tu|tieng trung)$/.test(n)) return 'c1';
+                if (/^(cach dich|nghia|dich|nghia\/cach dich|tieng viet)$/.test(n)) return 'c2';
+                if (/^(ghi chu|chu thich|note)$/.test(n)) return 'c3';
+                return '';
+            });
+            if (hdr.includes('c1') && hdr.includes('c2')) { termCols = hdr; continue; }   // dòng tiêu đề cột
+            const cols = termCols || ['c1', 'c2', 'c3'];
+            const item = blankT(), extras = [];
+            cells.forEach((v, k) => { const key = cols[k]; if (key) item[key] = v; else if (v) extras.push(v); });
+            if (extras.length) item.c3 = [item.c3].concat(extras).filter(Boolean).join(' | ');
+            if (!item.c1 && !item.c2 && !item.c3) continue;
+            if (!item.c1) { addUn(i, tb, 'Dòng thuật ngữ thiếu "Từ gốc"'); continue; }
+            terms.push(item); continue;
+        }
+
+        // 7) Ngoài mọi phân vùng
+        addUn(i, tb, 'Nằm ngoài các phân vùng 1, 2, 3');
     }
 
-    if (!title && chars.length===0 && pros.length===0 && terms.length===0) return { success: false, message: 'Định dạng văn bản không khớp với chuẩn cấu trúc công cụ edit.' };
-    return { success: true, data: { title, characters: chars, pronouns: pros, terms }, warnings };
+    if (!title && !chars.length && !pros.length && !terms.length) {
+        return { success: false, message: 'Định dạng văn bản không khớp với mẫu 3 phần (Nhân vật / Xưng hô / Thống nhất từ ngữ).' };
+    }
+    return { success: true, data: { title, characters: chars, pronouns: pros, terms }, unclassified };
 }
 
 // BẢO ĐẢM GÁN ONCLICK CHO NÚT "📄 Text tạo bảng"
@@ -397,36 +596,65 @@ function scrollToTextareaLine(ta, line) {
 }
 
 function mergeData(mode, newData) {
+    const blankC = () => ({ c1: '', c2: '', c3: '', c4: '', c5: '' });
+    const blankT = () => ({ c1: '', c2: '', c3: '' });
+    const hasAny = o => Object.values(o).some(v => v);
     if (mode === 'replace') {
         metadata.title = newData.title || metadata.title;
-        metadata.characters = newData.characters.length ? newData.characters : [{ c1:'', c2:'', c3:'', c4:'', c5:'' }];
-        metadata.pronouns = newData.pronouns.length ? newData.pronouns : [{ c1:'', c2:'', c3:'', c4:'', c5:'' }];
-        metadata.terms = newData.terms.length ? newData.terms : [{ c1:'', c2:'' }];
-    } else { // Append & Update
-        if(newData.title) metadata.title = newData.title;
-        
-        newData.characters.forEach(nc => {
-            if(!nc.c1 && !nc.c2) return;
-            const ex = metadata.characters.find(c => c.c1 && nc.c1 && c.c1 === nc.c1);
-            if (ex) Object.assign(ex, nc); else metadata.characters.push(nc);
-        });
-        
-        newData.pronouns.forEach(np => {
-            if(!np.c1 || !np.c2) return;
-            const ex = metadata.pronouns.find(p => p.c1===np.c1 && p.c2===np.c2);
-            if (ex) Object.assign(ex, np); else metadata.pronouns.push(np);
-        });
-        
-        newData.terms.forEach(nt => {
-            if(!nt.c1) return;
-            const ex = metadata.terms.find(t => t.c1===nt.c1);
-            if (ex) ex.c2 = nt.c2; else metadata.terms.push(nt);
-        });
-        
-        if(metadata.characters.length>1 && !metadata.characters[0].c1 && !metadata.characters[0].c2) metadata.characters.shift();
-        if(metadata.pronouns.length>1 && !metadata.pronouns[0].c1 && !metadata.pronouns[0].c2) metadata.pronouns.shift();
-        if(metadata.terms.length>1 && !metadata.terms[0].c1 && !metadata.terms[0].c2) metadata.terms.shift();
+        metadata.characters = newData.characters.length ? newData.characters : [blankC()];
+        metadata.pronouns = newData.pronouns.length ? newData.pronouns : [blankC()];
+        metadata.terms = newData.terms.length ? newData.terms : [blankT()];
+        return;
     }
+    // Nhập bổ sung: chỉ ghi đè bằng giá trị KHÔNG rỗng, không bao giờ xóa dữ liệu/ghi chú đang có
+    const fill = (target, src) => Object.keys(src).forEach(k => { if (src[k]) target[k] = src[k]; });
+    if (newData.title) metadata.title = newData.title;
+
+    newData.characters.forEach(nc => {
+        if (!hasAny(nc)) return;
+        const ex = nc.c1 ? metadata.characters.find(c => c.c1 === nc.c1)
+                         : (nc.c2 ? metadata.characters.find(c => !c.c1 && c.c2 === nc.c2) : null);
+        if (ex) fill(ex, nc); else metadata.characters.push(nc);
+    });
+    newData.pronouns.forEach(np => {
+        if (!hasAny(np)) return;
+        // Khớp theo đúng thứ tự (A, B): cặp (B, A) là một cặp khác, không tự đảo hay gộp
+        const ex = (np.c1 && np.c2) ? metadata.pronouns.find(p => p.c1 === np.c1 && p.c2 === np.c2) : null;
+        if (ex) fill(ex, np); else metadata.pronouns.push(np);
+    });
+    newData.terms.forEach(nt => {
+        if (!hasAny(nt)) return;
+        const ex = nt.c1 ? metadata.terms.find(t => t.c1 === nt.c1) : null;
+        if (ex) fill(ex, nt); else metadata.terms.push(nt);
+    });
+
+    if (metadata.characters.length > 1 && !hasAny(metadata.characters[0])) metadata.characters.shift();
+    if (metadata.pronouns.length > 1 && !hasAny(metadata.pronouns[0])) metadata.pronouns.shift();
+    if (metadata.terms.length > 1 && !hasAny(metadata.terms[0])) metadata.terms.shift();
+}
+
+// Gộp các dòng "Chưa phân loại" mà người dùng đã gán đích, rồi escape HTML để ghi vào bảng
+function buildFinalProseData(parsed) {
+    const d = JSON.parse(JSON.stringify(parsed.data));
+    const blank = { c: () => ({ c1: '', c2: '', c3: '', c4: '', c5: '' }), p: () => ({ c1: '', c2: '', c3: '', c4: '', c5: '' }), t: () => ({ c1: '', c2: '', c3: '' }) };
+    const arrOf = { c: d.characters, p: d.pronouns, t: d.terms };
+    const secOf = { c: 1, p: 2, t: 3 };
+    const created = {};
+    parsed.unclassified.forEach(u => {
+        if (!u.dest) return;
+        if (u.dest === 'title') { d.title = d.title ? d.title + ' ' + u.text : u.text; return; }
+        const [kind, field] = u.dest.split(':');
+        const arr = arrOf[kind]; if (!arr) return;
+        let item = (u.section === secOf[kind] && u.owner >= 0 && arr[u.owner]) ? arr[u.owner] : null;
+        if (!item) {
+            item = (created[kind] && !created[kind][field]) ? created[kind] : null;
+            if (!item) { item = blank[kind](); arr.push(item); created[kind] = item; }
+        }
+        item[field] = item[field] ? item[field] + (field === 'c4' ? '\n' : ' ') + u.text : u.text;
+    });
+    const esc = o => { Object.keys(o).forEach(k => { o[k] = escapeHtmlText(o[k]); }); return o; };
+    d.characters.forEach(esc); d.pronouns.forEach(esc); d.terms.forEach(esc);
+    return d;
 }
 
 function openProseImportModal() {
@@ -435,31 +663,32 @@ function openProseImportModal() {
         modal = document.createElement('div');
         modal.id = 'modal-import-prose'; modal.className = 'modal-overlay';
         modal.innerHTML = `
-            <div class="modal-box" style="width: 780px; max-width: 95%; max-height: 92vh; display: flex; flex-direction: column; background: var(--bg-card, #fff); border-radius: 12px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.3);">
+            <div class="modal-box" style="width: 860px; max-width: 96%; max-height: 94vh; display: flex; flex-direction: column; background: var(--bg-card, #fff); border-radius: 12px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.3);">
                 <div style="padding: 14px 18px; border-bottom: 1px solid var(--border-color); background: var(--header-bg); display: flex; justify-content: space-between; align-items: center;">
                     <h3 style="margin:0; font-size:16px;">📄 Text tạo bảng thông tin</h3>
                     <button class="btn-close-prose-modal" style="background:none; border:none; font-size:22px; cursor:pointer; color:var(--text-muted);">&times;</button>
                 </div>
                 <div style="padding: 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px;">
-                    <div style="display:flex; justify-content: space-between; align-items:flex-end;">
-                        <span style="font-size:13px; color:gray;">Hỗ trợ dán (Ctrl+V) hoặc kéo thả file (.txt, .md)</span>
+                    <div style="display:flex; justify-content: space-between; align-items:flex-end; flex-wrap:wrap; gap:8px;">
+                        <span style="font-size:13px; color:gray;">Dán toàn bộ nội dung theo mẫu 3 phần (Ctrl+V) hoặc kéo thả file .txt / .md</span>
                         <div style="display:flex; gap:15px; font-size:13px; font-weight:600; color:var(--text-color);">
                             <label style="cursor:pointer;"><input type="radio" name="importMode" value="append" checked> Nhập bổ sung (Cập nhật mục trùng)</label>
                             <label style="cursor:pointer;"><input type="radio" name="importMode" value="replace"> Thay thế toàn bộ</label>
                         </div>
                     </div>
                     <div class="prose-textarea-wrap">
-                        <textarea id="prose-import-textarea" class="prose-textarea" placeholder="Dán văn bản có cấu trúc chuẩn vào đây..."></textarea>
+                        <textarea id="prose-import-textarea" class="prose-textarea" placeholder="Dán văn bản có cấu trúc chuẩn vào đây...&#10;&#10;Tên truyện: ...&#10;1. Nhân vật trong truyện&#10;Nhân vật 1&#10;- Tên tiếng Trung: ...&#10;2. Xưng hô&#10;Cặp xưng hô 1&#10;- A: ...&#10;3. Thống nhất từ ngữ&#10;| Từ gốc | Cách dịch | Ghi chú |"></textarea>
                         <button id="btn-clear-textarea" class="btn-clear-textarea" title="Xóa trắng ô nhập liệu">🗑 Xóa text</button>
                     </div>
-                    <div style="display:flex; justify-content: flex-end;">
+                    <div style="display:flex; justify-content: space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span style="font-size:12px; color:gray;">Xem trước &amp; chỉnh sửa bên dưới trước khi lưu. Sửa văn bản gốc sẽ phân tích lại từ đầu.</span>
                         <button id="btn-prose-preview" style="padding: 6px 16px; background:#2563eb; color:#fff; border:none; border-radius:6px; font-weight:600; cursor:pointer; transition:0.15s;">🔄 Phân tích lại</button>
                     </div>
                     <div id="prose-preview-result" class="prose-preview-box" style="display:none;"></div>
                 </div>
                 <div style="padding: 12px 18px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; background: var(--th-bg);">
                     <button class="btn-close-prose-modal" style="padding: 8px 16px; font-weight:600; border: 1px solid #cbd5e1; border-radius: 6px; background: transparent; color: var(--text-color); cursor: pointer;">Hủy</button>
-                    <button id="btn-prose-create" disabled style="padding: 8px 20px; font-weight: 600; border: none; border-radius: 6px; background: #10b981; color: #fff; cursor: not-allowed; opacity: 0.5;">✨ Tạo bảng</button>
+                    <button id="btn-prose-create" disabled style="padding: 8px 20px; font-weight: 600; border: none; border-radius: 6px; background: #10b981; color: #fff; cursor: not-allowed; opacity: 0.5;">✨ Lưu vào bảng</button>
                 </div>
             </div>`;
         document.body.appendChild(modal);
@@ -470,119 +699,148 @@ function openProseImportModal() {
         const resBox = modal.querySelector('#prose-preview-result');
         const clrBtn = modal.querySelector('#btn-clear-textarea');
 
-        let lastData = null; 
+        let parsed = null;
         let debounce = null;
+        const setCreate = on => { createBtn.disabled = !on; createBtn.style.opacity = on ? '1' : '0.5'; createBtn.style.cursor = on ? 'pointer' : 'not-allowed'; };
+
+        const DEST_GROUPS = [
+            ['Nhân vật', [['c:c1', 'Tên tiếng Trung'], ['c:c2', 'Tên tiếng Việt'], ['c:c3', 'Ngôi thứ 3 người khác gọi'], ['c:c4', 'Miêu tả nhân vật'], ['c:c5', 'Ngôi thứ ba']]],
+            ['Xưng hô', [['p:c1', 'A'], ['p:c2', 'B'], ['p:c3', 'A-B'], ['p:c4', 'B-A'], ['p:c5', 'Ghi chú']]],
+            ['Thống nhất từ ngữ', [['t:c1', 'Từ gốc'], ['t:c2', 'Cách dịch'], ['t:c3', 'Ghi chú']]]
+        ];
+        const OWNER_NAME = { 1: n => `Nhân vật ${n}`, 2: n => `Cặp xưng hô ${n}`, 3: n => `thuật ngữ thứ ${n}` };
+
+        const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+        const mkField = (label, value, onChange, multiline) => {
+            const row = el('label', 'pv-field'); row.appendChild(el('span', null, label));
+            const inp = document.createElement(multiline ? 'textarea' : 'input');
+            if (multiline) inp.rows = 2; else inp.type = 'text';
+            inp.value = value || ''; inp.placeholder = '(trống)';
+            inp.addEventListener('input', () => onChange(inp.value));
+            row.appendChild(inp); return row;
+        };
+        const mkSection = (titleTxt, count, cls, body) => {
+            const d = el('details', `pv-section ${cls}`); d.open = true;
+            d.appendChild(el('summary', null, `${titleTxt} (${count})`)); d.appendChild(body); return d;
+        };
 
         const renderPreview = () => {
             const text = ta.value.trim();
-            if (!text) { 
-                resBox.style.display='none'; 
-                createBtn.disabled=true; createBtn.style.opacity='0.5'; createBtn.style.cursor='not-allowed'; 
-                lastData=null; 
-                return; 
-            }
-            
+            if (!text) { resBox.style.display = 'none'; setCreate(false); parsed = null; return; }
             const res = parseMetadataProse(text);
-            resBox.style.display = 'block';
-            
+            resBox.style.display = 'block'; resBox.innerHTML = '';
             if (!res.success) {
-                resBox.innerHTML = `<div style="color:#ef4444; font-weight:bold; padding: 10px;">❌ ${res.message}</div>`;
-                createBtn.disabled=true; createBtn.style.opacity='0.5'; createBtn.style.cursor='not-allowed'; 
-                lastData=null; 
-                return;
+                resBox.appendChild(el('div', 'pv-error', '❌ ' + res.message));
+                setCreate(false); parsed = null; return;
             }
+            parsed = res;
+            const d = res.data, un = res.unclassified;
 
-            lastData = res.data;
-            const d = res.data;
-            const w = res.warnings;
-            
-            let html = `<div style="color:#059669; font-weight:bold; margin-bottom:12px; font-size: 14px;">✅ Thống kê dữ liệu phân tích:</div>`;
-            html += `<ul class="preview-list">`;
-            html += `<li><b>Tên truyện:</b> <span style="color:var(--btn-primary);">${d.title ? `✓ ${d.title}` : '<i style="color:gray;">Chưa thiết lập</i>'}</span></li>`;
-            
-            if (d.characters.length) {
-                html += `<li><b>Nhân vật (${d.characters.length}):</b><ul style="color:gray; font-size:12px; margin-top:2px;">`;
-                d.characters.slice(0, 3).forEach(c => html += `<li>• ${c.c1 || c.c2 || 'Chưa rõ'}</li>`);
-                if(d.characters.length > 3) html += `<li>... và ${d.characters.length - 3} nhân vật khác</li>`;
-                html += `</ul></li>`;
-            }
-            if (d.pronouns.length) {
-                html += `<li><b>Xưng hô (${d.pronouns.length}):</b><ul style="color:gray; font-size:12px; margin-top:2px;">`;
-                d.pronouns.slice(0, 3).forEach(p => html += `<li>• ${p.c1} ↔ ${p.c2}</li>`);
-                if(d.pronouns.length > 3) html += `<li>... và ${d.pronouns.length - 3} xưng hô khác</li>`;
-                html += `</ul></li>`;
-            }
-            if (d.terms.length) {
-                html += `<li><b>Từ ngữ (${d.terms.length}):</b><ul style="color:gray; font-size:12px; margin-top:2px;">`;
-                d.terms.slice(0, 3).forEach(t => html += `<li>• ${t.c1} → ${t.c2}</li>`);
-                if(d.terms.length > 3) html += `<li>... và ${d.terms.length - 3} từ ngữ khác</li>`;
-                html += `</ul></li>`;
-            }
-            html += `</ul>`;
+            const sum = el('div', 'pv-summary');
+            sum.innerHTML = `<b>✅ Đã phân loại:</b> ${d.title ? 'tên truyện, ' : ''}<b>${d.characters.length}</b> nhân vật · <b>${d.pronouns.length}</b> cặp xưng hô · <b>${d.terms.length}</b> thuật ngữ`
+                + (un.length ? ` · <b class="pv-warn">${un.length} dòng chưa phân loại</b>` : '');
+            resBox.appendChild(sum);
 
-            if (w.length > 0) {
-                html += `<div style="margin-top:12px; border-top:1px dashed #cbd5e1; padding-top:10px;">
-                            <b style="color: #b45309;">⚠️ Bỏ qua (${w.length} dòng không hợp lệ):</b> 
-                            <span style="font-size:11px; color:gray;">(Click vào để cuộn tới vị trí lỗi)</span>
-                            <div style="display:flex; flex-direction:column; gap:4px; margin-top:6px;">`;
-                w.forEach(warn => {
-                    html += `<a class="warning-item" data-line="${warn.line}"><b>Dòng ${warn.line}:</b> ${warn.msg}</a>`;
-                });
-                html += `</div></div>`;
-            }
+            // Tên truyện
+            const tw = el('div', 'pv-title-row'); tw.appendChild(mkField('Tên truyện', d.title, v => { d.title = v; }));
+            resBox.appendChild(tw);
 
-            resBox.innerHTML = html;
-            resBox.querySelectorAll('.warning-item').forEach(el => {
-                el.onclick = () => scrollToTextareaLine(ta, parseInt(el.dataset.line));
+            // Nhân vật
+            const cg = el('div', 'pv-grid');
+            d.characters.forEach((c, i) => {
+                const card = el('div', 'pv-card'); card.appendChild(el('div', 'pv-card-h', `Nhân vật ${i + 1}`));
+                [['Tên tiếng Trung', 'c1'], ['Tên tiếng Việt', 'c2'], ['Ngôi thứ 3 người khác gọi', 'c3'], ['Miêu tả nhân vật', 'c4', true], ['Ngôi thứ ba', 'c5']]
+                    .forEach(([l, k, ml]) => card.appendChild(mkField(l, c[k], v => { c[k] = v; }, ml)));
+                cg.appendChild(card);
             });
+            if (d.characters.length) resBox.appendChild(mkSection('1. Nhân vật trong truyện', d.characters.length, 'pv-green', cg));
 
-            createBtn.disabled=false; createBtn.style.opacity='1'; createBtn.style.cursor='pointer';
+            // Xưng hô
+            const pg = el('div', 'pv-grid');
+            d.pronouns.forEach((p, i) => {
+                const card = el('div', 'pv-card'); card.appendChild(el('div', 'pv-card-h', `Cặp xưng hô ${i + 1}`));
+                [['A', 'c1'], ['B', 'c2'], ['A-B (A gọi B)', 'c3'], ['B-A (B gọi A)', 'c4'], ['Ghi chú', 'c5']]
+                    .forEach(([l, k]) => { if (k === 'c5' && !p.c5) return; card.appendChild(mkField(l, p[k], v => { p[k] = v; })); });
+                pg.appendChild(card);
+            });
+            if (d.pronouns.length) resBox.appendChild(mkSection('2. Xưng hô', d.pronouns.length, 'pv-pink', pg));
+
+            // Thống nhất từ ngữ (bảng)
+            if (d.terms.length) {
+                const tbl = el('table', 'pv-table');
+                tbl.innerHTML = '<thead><tr><th>Từ gốc</th><th>Cách dịch</th><th>Ghi chú</th></tr></thead>';
+                const tb = document.createElement('tbody');
+                d.terms.forEach(t => {
+                    const tr = document.createElement('tr');
+                    ['c1', 'c2', 'c3'].forEach(k => {
+                        const td = document.createElement('td'); const inp = document.createElement('input');
+                        inp.type = 'text'; inp.value = t[k] || ''; inp.placeholder = '(trống)';
+                        inp.addEventListener('input', () => { t[k] = inp.value; });
+                        td.appendChild(inp); tr.appendChild(td);
+                    });
+                    tb.appendChild(tr);
+                });
+                tbl.appendChild(tb);
+                resBox.appendChild(mkSection('3. Thống nhất từ ngữ', d.terms.length, 'pv-yellow', tbl));
+            }
+
+            // Chưa phân loại
+            if (un.length) {
+                const wrap = el('div', 'pv-un-list');
+                wrap.appendChild(el('div', 'pv-un-hint', 'Chọn nơi đưa từng dòng vào. Để "Bỏ qua" nếu không muốn nhập. Dòng được gán vào đúng mục nằm ngay phía trên nó; nếu khác phân vùng thì tạo mục mới.'));
+                un.forEach(u => {
+                    const row = el('div', 'pv-un-row');
+                    const info = el('div', 'pv-un-info');
+                    info.appendChild(el('div', 'pv-un-text', u.text));
+                    const owner = (u.owner >= 0 && OWNER_NAME[u.section]) ? ` · gần: ${OWNER_NAME[u.section](u.owner + 1)}` : '';
+                    info.appendChild(el('div', 'pv-un-reason', `Dòng ${u.line} — ${u.reason}${owner}`));
+                    const sel = document.createElement('select'); sel.className = 'pv-un-select';
+                    sel.innerHTML = '<option value="">— Bỏ qua (không nhập) —</option><option value="title">Tên truyện</option>';
+                    DEST_GROUPS.forEach(([g, opts]) => {
+                        const og = document.createElement('optgroup'); og.label = g;
+                        opts.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; og.appendChild(o); });
+                        sel.appendChild(og);
+                    });
+                    sel.addEventListener('change', () => { u.dest = sel.value; });
+                    row.appendChild(info); row.appendChild(sel); wrap.appendChild(row);
+                });
+                resBox.appendChild(mkSection('⚠️ Chưa phân loại — cần bạn kiểm tra', un.length, 'pv-unclassified', wrap));
+            }
+            setCreate(true);
         };
 
-        ta.addEventListener('input', () => { 
-            clearTimeout(debounce); 
-            debounce = setTimeout(renderPreview, 300); 
-        });
-        
+        ta.addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(renderPreview, 300); });
         prvBtn.onclick = renderPreview;
-        
-        clrBtn.onclick = () => { 
-            ta.value = ''; 
-            renderPreview(); 
-            ta.focus(); 
-        };
+        clrBtn.onclick = () => { ta.value = ''; renderPreview(); ta.focus(); };
 
         ta.addEventListener('dragover', e => { e.preventDefault(); ta.classList.add('drag-over'); });
         ta.addEventListener('dragleave', () => ta.classList.remove('drag-over'));
         ta.addEventListener('drop', e => {
-            e.preventDefault(); 
-            ta.classList.remove('drag-over');
+            e.preventDefault(); ta.classList.remove('drag-over');
             const file = e.dataTransfer.files[0];
             if (file && (file.name.endsWith('.txt') || file.name.endsWith('.md'))) {
                 const reader = new FileReader();
-                reader.onload = ev => { 
-                    ta.value = ev.target.result; 
-                    renderPreview(); 
-                };
+                reader.onload = ev => { ta.value = ev.target.result; renderPreview(); };
                 reader.readAsText(file);
-            } else {
-                if (typeof showToast === 'function') showToast('⚠️ Chỉ hỗ trợ kéo thả file .txt hoặc .md', 'var(--btn-warning)');
-            }
+            } else if (typeof showToast === 'function') showToast('⚠️ Chỉ hỗ trợ kéo thả file .txt hoặc .md', 'var(--btn-warning)');
         });
 
         createBtn.onclick = () => {
-            if (!lastData) return;
+            if (!parsed) return;
             const mode = modal.querySelector('input[name="importMode"]:checked').value;
+            const pending = parsed.unclassified.filter(u => !u.dest).length;
+            if (pending > 0 && !confirm(`Còn ${pending} dòng chưa phân loại sẽ KHÔNG được nhập vào bảng.\n\nBạn có muốn tiếp tục?`)) return;
             if (mode === 'replace' && !confirm("⚠️ Chế độ THAY THẾ TOÀN BỘ:\nDữ liệu cũ trong tab này sẽ BỊ XÓA HOÀN TOÀN và ghi đè bằng dữ liệu vừa phân tích.\n\nBạn có chắc chắn tiếp tục?")) return;
-            
+
             saveMetaUndoState();
-            mergeData(mode, lastData);
-            saveMetadata(); 
-            renderMetadata(); 
-            addMetaHistoryEntry();
-            
+            mergeData(mode, buildFinalProseData(parsed));
+            if (metadata.title) { const ti = document.getElementById('story-title-input'); if (ti) ti.value = metadata.title; }
+            saveMetadata();
+            renderMetadata();
+            lastMetaHistoryTime = 0; debounceMetaSave();   // ghi một mốc lịch sử thông tin truyện
+
             modal.classList.remove('show');
-            if(typeof showToast === 'function') showToast(`✅ Đã nạp thành công (Chế độ: ${mode === 'replace' ? 'Thay thế' : 'Bổ sung'})`, 'var(--btn-success)');
+            if (typeof showToast === 'function') showToast(`✅ Đã nạp thành công (Chế độ: ${mode === 'replace' ? 'Thay thế' : 'Bổ sung'})`, 'var(--btn-success)');
         };
 
         modal.querySelectorAll('.btn-close-prose-modal').forEach(b => b.onclick = () => modal.classList.remove('show'));
@@ -598,7 +856,7 @@ function resetMetadata() {
     if (confirm("⚠️ Bạn có chắc chắn muốn XÓA TOÀN BỘ thông tin truyện?")) {
         saveMetaUndoState();
         if (typeof addMetaHistoryEntry === 'function') addMetaHistoryEntry();
-        metadata = { title: '', characters: [{ c1: '', c2: '', c3: '', c4: '', c5: '' }], pronouns: [{ c1: '', c2: '', c3: '', c4: '', c5: '' }], terms: [{ c1: '', c2: '' }] };
+        metadata = { title: '', characters: [{ c1: '', c2: '', c3: '', c4: '', c5: '' }], pronouns: [{ c1: '', c2: '', c3: '', c4: '', c5: '' }], terms: [{ c1: '', c2: '', c3: '' }] };
         activeInfoRows = { characters: -1, pronouns: -1, terms: -1 };
         saveMetadata(); renderMetadata();
         if (typeof showToast === 'function') showToast('🔄 Đã làm mới toàn bộ thông tin truyện!', 'var(--btn-warning)');
@@ -637,6 +895,14 @@ function initMetadataEvents() {
     document.getElementById('btn-add-char')?.addEventListener('click', () => addCharacterRow());
     document.getElementById('btn-add-pro')?.addEventListener('click', () => addPronounRow());
     document.getElementById('btn-add-term')?.addEventListener('click', () => addTermRow());
+
+    const delActive = (key, fn, what) => () => {
+        if (activeInfoRows[key] < 0) { if (typeof showToast === 'function') showToast(`⚠️ Hãy bấm chọn ${what} cần xóa trước`, 'var(--btn-warning)'); return; }
+        fn();
+    };
+    document.getElementById('btn-delete-char')?.addEventListener('click', delActive('characters', deleteCharacterRow, 'một nhân vật'));
+    document.getElementById('btn-delete-pro')?.addEventListener('click', delActive('pronouns', deletePronounRow, 'một cặp xưng hô'));
+    document.getElementById('btn-delete-term')?.addEventListener('click', delActive('terms', deleteTermRow, 'một thuật ngữ'));
 
     document.getElementById('btn-meta-undo')?.addEventListener('click', metaUndo);
     document.getElementById('btn-meta-redo')?.addEventListener('click', metaRedo);
@@ -679,3 +945,4 @@ window.renderMetadata = renderMetadata;
 window.initMetadataEvents = initMetadataEvents;
 window.openProseImportModal = openProseImportModal;
 window.parseMetadataProse = parseMetadataProse;
+window.getGlossaryMap = getGlossaryMap;

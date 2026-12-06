@@ -138,7 +138,6 @@
                 <div class="divider"></div>
 
                 <button class="btn-file" id="btn-open-nameqt-modal" title="Quản lý & Cập nhật từ điển Name QT">📥 Tải Name QT</button>
-                <button class="btn-tool" id="btn-refresh-qt" title="Làm mới lại toàn bộ bản QT theo Name mới">🔄 Cập nhật QT</button>
                 <button type="button" class="btn-tool" id="btn-toggle-dict-panel" title="Bật/Tắt khung tra từ điển nhanh">📖 Tra từ điển</button>
             </div>
 
@@ -580,6 +579,7 @@
 
             <div id="project-batch-bar" class="project-batch-bar" style="display: none;">
                 <span id="project-batch-summary">Đã chọn: 0 dự án</span>
+                <button type="button" class="btn-tool btn-xs" id="btn-project-batch-move" onclick="executeProjectBatchMove()" style="display: none;" disabled title="Chuyển các chương đã chọn sang truyện khác">📦 Chuyển sang truyện khác</button>
                 <button type="button" class="btn-danger btn-xs" id="btn-project-batch-delete" onclick="executeProjectBatchDelete()" disabled>🗑️ Xóa dự án đã chọn</button>
                 <button type="button" class="btn-file btn-xs" id="btn-project-batch-deselect" onclick="deselectAllProjectBatch()">Bỏ chọn</button>
                 <button type="button" class="btn-secondary btn-xs" id="btn-project-batch-exit" onclick="toggleProjectBatchMode(false)">✕ Thoát</button>
@@ -615,6 +615,9 @@
             </button>
             <button type="button" class="proj-menu-item" data-action="duplicate">
                 <span class="proj-menu-icon">📄</span> Sao chép dự án
+            </button>
+            <button type="button" class="proj-menu-item" data-action="move">
+                <span class="proj-menu-icon">📦</span> Chuyển sang truyện khác
             </button>
             <button type="button" class="proj-menu-item" data-action="replace">
                 <span class="proj-menu-icon">🔄</span> Thay thế dữ liệu

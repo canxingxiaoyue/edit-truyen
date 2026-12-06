@@ -1007,6 +1007,12 @@ function initEditorEvents() {
         updateBatchHighlightsAndSummary();
     });
 
+    // Bấm vào vùng quanh ô "chọn tất cả" (ô tiêu đề cột chọn) cũng bật / tắt chọn tất cả
+    document.querySelector('th.batch-select-cell')?.addEventListener('click', (e) => {
+        if (e.target.closest('input')) return;
+        document.getElementById('batch-check-all-rows')?.click();
+    });
+
     // 2. SỰ KIỆN DÁN THÔNG MINH
     tbody.addEventListener('paste', (e) => {
         if (e.target && e.target.closest && e.target.closest('.fn-note-editor')) {
@@ -1286,6 +1292,28 @@ function initEditorEvents() {
             const rIdx = parseInt(e.target.dataset.row, 10);
             if (e.target.checked) selectedBatchRows.add(rIdx); else selectedBatchRows.delete(rIdx);
             updateBatchHighlightsAndSummary();
+            return;
+        }
+
+        // CHẾ ĐỘ "CHỌN ĐỂ XÓA": bấm vào vùng quanh ô tick (cả ô cột chọn, vùng viền/đệm của ô) cũng chọn / bỏ chọn hàng.
+        // Không áp dụng khi bấm vào nút, ô nhập hoặc nội dung đang soạn thảo.
+        if (isBatchDeleteMode && !e.target.closest('input, button, a, label, select, .cell-content, .fn-note-editor, .cell-header')) {
+            const cell = e.target.closest('td');
+            const inSelectArea = cell && (
+                cell.classList.contains('batch-select-cell') ||
+                cell.classList.contains('mobile-row-meta') ||
+                e.target === cell
+            );
+            const trSel = inSelectArea ? cell.closest('tr') : null;
+            if (trSel) {
+                const rIdx = parseInt(trSel.dataset.index, 10);
+                if (!isNaN(rIdx)) {
+                    if (selectedBatchRows.has(rIdx)) selectedBatchRows.delete(rIdx); else selectedBatchRows.add(rIdx);
+                    const cb = trSel.querySelector('.batch-row-checkbox');
+                    if (cb) cb.checked = selectedBatchRows.has(rIdx);
+                    updateBatchHighlightsAndSummary();
+                }
+            }
         }
     });
 
@@ -1467,14 +1495,6 @@ function initEditorEvents() {
         };
         reader.readAsText(file);
         fileInput.value = ''; 
-    });
-
-    document.getElementById('btn-refresh-qt')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (confirm("🔄 Làm mới lại toàn bộ cột QT theo từ điển Name mới?")) {
-            refreshAllQT(true);
-            showToast('🔄 Đã làm mới toàn bộ cột QT!', 'var(--btn-info)');
-        }
     });
 
     // SAO CHÉP TỪNG CỘT TỪ HEAD (GIỮ ĐỊNH DẠNG + CHÚ THÍCH KIỂU WORD FOOTNOTE)

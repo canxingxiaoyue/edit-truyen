@@ -2135,3 +2135,13 @@ body[data-current-theme="aqua"] #table-container::-webkit-scrollbar-thumb:hover 
         order: 5 !important;
     }
 }
+
+/* Chế độ Chọn nhiều: bấm cả hàng để chọn / bỏ chọn */
+.projects-table tr.proj-row-selectable { cursor: pointer; user-select: none; -webkit-user-select: none; }
+.projects-table tr.proj-row-selectable:hover td { background-color: rgba(59, 130, 246, 0.07); }
+.projects-table tr.proj-row-selected td { background-color: rgba(59, 130, 246, 0.18) !important; }
+.projects-table tr.proj-row-selected td:first-child { box-shadow: inset 4px 0 0 #3b82f6; }
+
+/* Chế độ "Chọn để xóa": ô chọn hàng bấm được toàn bộ vùng, hàng đã chọn nổi bật rõ hơn */
+#table-body tr td.batch-select-cell, th.batch-select-cell { cursor: pointer; }
+#table-body tr.batch-row-selected td.batch-select-cell { background-color: rgba(59, 130, 246, 0.28) !important; box-shadow: inset 4px 0 0 #3b82f6; }

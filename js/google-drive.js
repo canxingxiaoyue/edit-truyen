@@ -243,6 +243,7 @@ async function gdriveListProjects() {
             const validProjects = files.filter(f => {
                 const fn = (f.name || '').toLowerCase();
                 if (f.name.startsWith('[LỊCH SỬ]')) return false;
+                if (f.appProperties && f.appProperties.kind === 'story') return false; // file truyện (chứa nhiều chương) không phải 1 chương
                 if (fn === 'viettat.json' || fn === 'viettat' || fn === 'edit-truyen-shortcuts.json') return false;
                 return true;
             });
@@ -398,6 +399,144 @@ async function gdriveDeleteProject(fileId) {
         return res.ok;
     } catch (e) { return false; }
 }
+
+// =========================================================================
+// TRUYỆN = 1 FILE DRIVE "<tên truyện>.json" CHỨA CÁC CHƯƠNG (appProperties.kind = 'story')
+// File chương cũ (kiểu 1 chương = 1 file) được giữ nguyên, không bị xóa/ghi đè.
+// =========================================================================
+let _storyDriveQueue = Promise.resolve();
+function gdriveStoryQueued(fn) {
+    const run = _storyDriveQueue.then(fn, fn);
+    _storyDriveQueue = run.catch(() => {});
+    return run;
+}
+
+function _storyFileQuery(folderId) {
+    let q = `trashed=false and mimeType='application/json' and appProperties has { key='kind' and value='story' }`;
+    if (folderId) q += ` and '${folderId}' in parents`;
+    return q;
+}
+
+async function gdriveListStories() {
+    const token = await getValidToken();
+    if (!token) return null;
+    const folderId = await getOrCreateFolder(FOLDER_PROJECTS);
+    try {
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(_storyFileQuery(folderId))}&fields=files(id,name,appProperties,modifiedTime)&orderBy=modifiedTime desc&pageSize=1000`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const stories = (data.files || []).map(f => {
+            const props = f.appProperties || {};
+            return {
+                id: props.storyId || '',
+                driveFileId: f.id,
+                name: (f.name || '').replace(/\.json$/i, ''),
+                chapterCount: Number(props.chapterCount) || 0,
+                updatedAt: Number(props.updatedAt) || new Date(f.modifiedTime).getTime()
+            };
+        });
+        const legacy = (await gdriveListProjects()) || [];
+        return { stories, legacy };
+    } catch (e) {}
+    return null;
+}
+
+async function gdriveFindStoryFile(token, folderId, story) {
+    try {
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(_storyFileQuery(folderId))}&fields=files(id,name,appProperties)&pageSize=1000`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) return null;
+        const files = (await res.json()).files || [];
+        return files.find(f => (f.appProperties || {}).storyId === story.id)
+            || files.find(f => f.name === `${story.name}.json`)
+            || null;
+    } catch (e) {}
+    return null;
+}
+
+// Đọc file truyện (hợp nhất theo id chương), ghi lại. upserts = chương thêm/sửa, removeIds = chương xóa.
+async function _gdriveUpsertStoryChapters(story, upserts, removeIds, opts) {
+    opts = opts || {};
+    const token = await getValidToken();
+    if (!token) return { success: false };
+    const folderId = await getOrCreateFolder(FOLDER_PROJECTS);
+
+    let fileId = story.driveFileId || null;
+    if (!fileId) {
+        const found = await gdriveFindStoryFile(token, folderId, story);
+        if (found) fileId = found.id;
+    }
+
+    let remote = null;
+    if (fileId) {
+        try {
+            const r = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (r.ok) remote = await r.json();
+            else if (r.status === 404) fileId = null;   // file đã bị xóa trên Drive -> tạo lại
+            else return { success: false };              // lỗi tạm thời: KHÔNG ghi để tránh mất dữ liệu
+        } catch (e) { return { success: false }; }
+    }
+
+    const map = new Map();
+    ((remote && Array.isArray(remote.chapters)) ? remote.chapters : []).forEach(c => { if (c && c.id) map.set(c.id, c); });
+    (removeIds || []).forEach(id => map.delete(id));
+    (upserts || []).forEach(c => {
+        if (!c || !c.id) return;
+        const prev = map.get(c.id);
+        if (opts.keepNewerRemote && prev && (prev.updatedAt || 0) > (c.updatedAt || 0)) return;
+        map.set(c.id, c);
+    });
+    const chapters = Array.from(map.values());
+
+    let finalName = story.name;
+    if (!fileId) {
+        const existing = await gdriveFetchAllFileNames(folderId);
+        finalName = resolveDriveFileNameConflict(`${story.name}.json`, existing).replace(/\.json$/i, '');
+    }
+
+    const now = Date.now();
+    const body = { app: 'cong-cu-edit', kind: 'story', version: 2, id: story.id, name: finalName, updatedAt: now, chapters };
+    const metadata = {
+        name: `${finalName}.json`,
+        mimeType: 'application/json',
+        appProperties: { kind: 'story', storyId: String(story.id), chapterCount: String(chapters.length), updatedAt: String(now) }
+    };
+    if (!fileId && folderId) metadata.parents = [folderId];
+
+    const boundary = '-------GDriveStoryBoundary' + now;
+    const multipart =
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` + JSON.stringify(metadata) +
+        `\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n` + JSON.stringify(body) +
+        `\r\n--${boundary}--`;
+
+    try {
+        const url = fileId
+            ? `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`
+            : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
+        const res = await fetch(url, {
+            method: fileId ? 'PATCH' : 'POST',
+            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': `multipart/related; boundary=${boundary}` },
+            body: multipart
+        });
+        if (!res.ok) return { success: false };
+        const saved = await res.json();
+        return { success: true, fileId: saved.id || fileId, savedName: finalName, chapterCount: chapters.length };
+    } catch (e) {}
+    return { success: false };
+}
+
+function gdriveUpsertStoryChapters(story, upserts, removeIds, opts) {
+    return gdriveStoryQueued(() => _gdriveUpsertStoryChapters(story, upserts, removeIds, opts));
+}
+
+window.gdriveListStories = gdriveListStories;
+window.gdriveUpsertStoryChapters = gdriveUpsertStoryChapters;
+
 
 // =========================================================================
 // Ổ TỪ ĐIỂN NAME QT (QUẢN LÝ THƯ MỤC CongCuEdit_TuDienNameQT)

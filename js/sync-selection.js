@@ -538,6 +538,77 @@ function initSyncSelectionListeners() {
 
 window.clearSyncHighlights = clearSyncHighlights;
 
+// Trả về đoạn chữ Hán gốc (cột Raw) tương ứng với vùng đang bôi đen trong cột Bản QT.
+// Dùng cùng logic ánh xạ với tô sáng đồng bộ (Reverse Dict -> Anchor). Không khớp được thì trả về ''.
+function getRawTextForQTSelection() {
+    const selection = window.getSelection();
+    if (!selection || selection.isCollapsed || selection.rangeCount === 0) return '';
+    const range = selection.getRangeAt(0);
+    const node = range.commonAncestorContainer;
+    const sourceTd = node.nodeType === Node.ELEMENT_NODE ? node.closest('td') : node.parentElement?.closest('td');
+    const cellInfo = getCellLocation(sourceTd);
+    if (!cellInfo || cellInfo.colKey !== 'qt') return '';
+
+    const rawTd = getCellByColKey(cellInfo.tr, 'raw');
+    if (!rawTd) return '';
+    const rawText = (rawTd.textContent || '').normalize('NFC');
+    const qtText = (cellInfo.td.textContent || '').normalize('NFC');
+    if (!rawText || !qtText) return '';
+
+    const { start: selStart, end: selEnd } = getSelectionOffsetsWithin(cellInfo.td, range);
+    if (selStart === -1 || selEnd === -1 || selStart >= selEnd) return '';
+
+    // Bước A: chọn đúng một mục Name/từ điển -> Reverse Dict, lấy ứng viên gần vị trí nhất
+    const cands = getReverseDict().get(selection.toString().trim().toLowerCase());
+    if (cands && cands.length > 0) {
+        const qtRatio = selStart / Math.max(1, qtText.length);
+        let best = null, minDiff = Infinity;
+        for (const cn of cands) {
+            let idx = -1, from = 0;
+            while ((idx = rawText.indexOf(cn, from)) !== -1) {
+                const diff = Math.abs((idx / Math.max(1, rawText.length)) - qtRatio);
+                if (diff < minDiff) { minDiff = diff; best = { start: idx, end: idx + cn.length }; }
+                from = idx + 1;
+            }
+        }
+        if (best) return rawText.slice(best.start, best.end);
+    }
+
+    // Bước B: căn theo Anchor
+    const anchors = buildRowAnchors(rawText, qtText);
+    const r = resolveTargetRange(false, selStart, selEnd, anchors, qtText, rawText);
+    if (!r || r.start === -1 || r.end <= r.start) return '';
+
+    // Mở rộng ra phần chữ Hán nằm ở khoảng trống (từ không có Anchor) mà vùng chọn bao phủ ở hai đầu
+    const ov = anchors.filter(a => selStart < a.qEnd && selEnd > a.qStart);
+    if (ov.length > 0) {
+        const first = ov[0], last = ov[ov.length - 1];
+        const gapEdge = (qFrom, qTo, rFrom, rTo, selEdge) => {
+            if (rTo <= rFrom || qTo <= qFrom) return null;
+            const lead = (qtText.slice(qFrom, qTo).match(/^\s*/) || [''])[0].length;
+            const trail = (qtText.slice(qFrom, qTo).match(/\s*$/) || [''])[0].length;
+            const qa = qFrom + lead, qb = qTo - trail;
+            if (qb <= qa) return null;
+            const ratio = Math.min(1, Math.max(0, ((selEdge - qa) / (qb - qa))));
+            return Math.round(rFrom + ratio * (rTo - rFrom));
+        };
+        let start = r.start, end = r.end;
+        if (selStart < first.qStart) {
+            const p = anchors.filter(a => a.qEnd <= first.qStart).pop();
+            const v = gapEdge(p ? p.qEnd : 0, first.qStart, p ? p.rEnd : 0, first.rStart, selStart);
+            if (v !== null && v < start) start = v;
+        }
+        if (selEnd > last.qEnd) {
+            const n = anchors.find(a => a.qStart >= last.qEnd && a !== last);
+            const v = gapEdge(last.qEnd, n ? n.qStart : qtText.length, last.rEnd, n ? n.rStart : rawText.length, selEnd);
+            if (v !== null && v > end) end = v;
+        }
+        return rawText.slice(start, end);
+    }
+    return rawText.slice(r.start, r.end);
+}
+window.getRawTextForQTSelection = getRawTextForQTSelection;
+
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initSyncSelectionListeners);
 } else {

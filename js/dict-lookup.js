@@ -610,7 +610,7 @@
         }
 
         const rawText = selection.toString();
-        const selectedText = rawText.trim().replace(/^[\s\p{P}+]+|[\s\p{P}+]+$/gu, '');
+        let selectedText = rawText.trim().replace(/^[\s\p{P}+]+|[\s\p{P}+]+$/gu, '');
         if (!selectedText) {
             tryAutoCollapse();
             return;
@@ -638,6 +638,16 @@
         if (colName !== 'raw' && colName !== 'qt') {
             tryAutoCollapse();
             return;
+        }
+
+        // Bôi đen ở cột Bản QT: tra bằng chữ Hán gốc tương ứng ở cột Raw, không dùng chữ Việt
+        if (colName === 'qt') {
+            const hanText = (typeof getRawTextForQTSelection === 'function') ? getRawTextForQTSelection() : '';
+            selectedText = hanText.trim().replace(/^[\s\p{P}+]+|[\s\p{P}+]+$/gu, '');
+            if (!selectedText) {
+                tryAutoCollapse();
+                return;
+            }
         }
 
         // QUY TẮC 2: Bỏ qua khi người dùng chọn câu dài, đoạn văn hoặc nhấn Ctrl+C
@@ -669,7 +679,7 @@
     // 8. NÚT BẬT/TẮT TRÊN THANH CÔNG CỤ
     function ensureToolbarButton() {
         if (document.getElementById('btn-toggle-dict-panel')) return;
-        const targetAnchor = document.getElementById('btn-refresh-qt') || document.getElementById('btn-open-nameqt-modal');
+        const targetAnchor = document.getElementById('btn-open-nameqt-modal');
         if (!targetAnchor || !targetAnchor.parentNode) return;
 
         const btn = document.createElement('button');

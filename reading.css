@@ -1,0 +1,13 @@
+/* Chế độ đọc: chỉ dùng biến màu của theme đang chọn */
+#reading-view { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; background: var(--bg-gradient, var(--bg-color)); color: var(--text-color); }
+#reading-view[hidden] { display: none; }
+.rv-bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; background: var(--header-bg, var(--bg-color)); border-bottom: 1px solid var(--border-color); font-size: 14px; }
+.rv-bar button, .rv-bar select { font: inherit; color: var(--text-color); background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+.rv-selects { display: contents; }
+.rv-progress { position: absolute; left: 0; bottom: -1px; height: 3px; width: 0; background: currentColor; }
+.rv-scroll { flex: 1; overflow-y: auto; scroll-behavior: smooth; outline: none; }
+.rv-page { max-width: 42em; margin: 0 auto; padding: 32px 20px 96px; line-height: 1.85; overflow-wrap: break-word; }
+.rv-page h1 { text-align: center; font-size: 1.5em; margin: 0 0 1.5em; color: inherit; }
+.rv-page h2 { font-size: 1.1em; margin-top: 2.5em; border-top: 1px solid var(--border-color); padding-top: 1em; color: inherit; }
+.rv-para { white-space: pre-wrap; margin-bottom: 1em; content-visibility: auto; contain-intrinsic-size: auto 4em; }
+.rv-note { white-space: pre-wrap; font-size: .85em; margin-bottom: .5em; }

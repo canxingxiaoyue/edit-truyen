@@ -20,3 +20,5 @@ body[data-current-theme="aqua"] #reading-view {
         linear-gradient(180deg, #b8e0df 0%, #9ed5d8 45%, #83c9d0 100%);
 }
 body[data-current-theme="aqua"] .rv-page { color: #163f49; }
+
+.rv-para:focus { outline: 1px dashed var(--border-color); outline-offset: 6px; border-radius: 2px; }

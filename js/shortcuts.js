@@ -325,8 +325,8 @@
 
         const targetNode = range.startContainer;
         const targetCell = targetNode.nodeType === 3 
-            ? targetNode.parentNode.closest('td[data-col]') 
-            : targetNode.closest('td[data-col]');
+            ? targetNode.parentNode.closest('td[data-col], .rv-para') 
+            : targetNode.closest('td[data-col], .rv-para');
 
         if (!targetCell) return;
 

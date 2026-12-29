@@ -65,10 +65,15 @@ document.addEventListener('DOMContentLoaded', () => {
         add('h1', document.getElementById('chapter-title-input')?.value.trim() || 'Chưa đặt tên chương');
         const notes = [];
         let count = 0;
-        data.forEach(row => {
-            const content = clean(row.edit);
-            if (!content.textContent.trim()) return;
-            add('div', '', 'rv-para').appendChild(content);
+        data.forEach((row, i) => {
+            if (!clean(row.edit).textContent.trim()) return;
+            // Sửa trực tiếp: giữ nguyên HTML của ô để không mất định dạng và chú thích
+            const para = add('div', '', 'rv-para');
+            para.innerHTML = cellOf(i)?.innerHTML ?? row.edit;
+            para.contentEditable = 'true';
+            para.spellcheck = false;
+            para.dataset.col = 'edit';
+            para.dataset.row = i;
             count++;
             (row.footnotes || []).filter(f => f.col === 'edit').forEach(f => notes.push(f));
         });
@@ -81,6 +86,22 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     }
+
+    const cellOf = i => document.querySelector(`#table-body tr[data-index="${i}"] td[data-col="edit"] .cell-content`);
+
+    // Đưa chữ vừa sửa vào đúng ô Bản bê ta, để bảng lo việc lưu và Lịch sử như khi gõ trong bảng
+    page.addEventListener('input', e => {
+        const para = e.target.closest('.rv-para');
+        const cell = para && cellOf(para.dataset.row);
+        if (!cell) return;
+        cell.innerHTML = para.innerHTML;
+        cell.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    // Dán chữ thuần, không kéo theo định dạng lạ
+    page.addEventListener('paste', e => {
+        e.preventDefault();
+        document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+    });
 
     function progress() {
         const max = scroller.scrollHeight - scroller.clientHeight;
@@ -125,9 +146,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Chặn phím tắt biên tập khi đang đọc
     window.addEventListener('keydown', e => {
         if (view.hidden) return;
+        const editing = !!e.target.closest?.('.rv-para');
+        const mod = e.ctrlKey || e.metaKey || e.altKey;
+        // Gõ bình thường trong đoạn văn thì để Viết tắt xử lý
+        if (editing && !mod && e.key !== 'Escape') return;
         if (e.key === 'Escape') close();
         const k = e.key.toLowerCase();
-        if (e.altKey || ((e.ctrlKey || e.metaKey) && ['z', 'y', 's', 'h'].includes(k))) e.preventDefault();
+        const blocked = editing ? ['s', 'h'] : ['z', 'y', 's', 'h'];
+        if (e.altKey || ((e.ctrlKey || e.metaKey) && blocked.includes(k))) e.preventDefault();
         e.stopImmediatePropagation();
     }, true);
 

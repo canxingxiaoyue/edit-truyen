@@ -23,9 +23,45 @@ function isGDriveConnected() {
     return localStorage.getItem('gdrive_auto_login') === 'true';
 }
 
+// Đăng nhập một lần qua máy chủ (api/gdrive-auth.js)
+const SERVER_AUTH_KEY = 'gdrive_server_auth';
+let refreshingToken = null;
+
+function callGDriveAuth(action) {
+    return fetch(`/api/gdrive-auth?action=${action}`, { method: 'POST', headers: { 'X-Requested-With': 'edit-truyen' } });
+}
+
+function refreshTokenFromServer() {
+    if (!refreshingToken) {
+        refreshingToken = (async () => {
+            try {
+                const res = await callGDriveAuth('token');
+                if (res.status === 401) { // quyền đã bị thu hồi hoặc hết hạn
+                    localStorage.removeItem('gdrive_auto_login');
+                    localStorage.removeItem(SERVER_AUTH_KEY);
+                    return null;
+                }
+                if (!res.ok) return null; // lỗi tạm thời: giữ trạng thái đã kết nối
+                const body = await res.json();
+                accessToken = body.access_token;
+                tokenExpiresAt = Date.now() + Number(body.expires_in) * 1000;
+                localStorage.setItem('gdrive_access_token', accessToken);
+                localStorage.setItem('gdrive_token_expires', String(tokenExpiresAt));
+                return accessToken;
+            } catch (e) {
+                return null;
+            } finally {
+                refreshingToken = null;
+            }
+        })();
+    }
+    return refreshingToken;
+}
+
 async function getValidToken() {
     if (!isGDriveConnected()) return null;
     if (accessToken && Date.now() < (tokenExpiresAt - 60000)) return accessToken;
+    if (localStorage.getItem(SERVER_AUTH_KEY) === 'true') return refreshTokenFromServer();
 
     return new Promise((resolve) => {
         if (typeof google === 'undefined' || !google.accounts) { 
@@ -68,6 +104,26 @@ async function getValidToken() {
 }
 
 function checkUrlForOAuthToken() {
+    const result = new URLSearchParams(window.location.search).get('gdrive');
+    if (result) {
+        history.replaceState(null, '', window.location.pathname);
+        if (result === 'ok') {
+            accessToken = null;
+            tokenExpiresAt = 0;
+            localStorage.setItem(SERVER_AUTH_KEY, 'true');
+            localStorage.setItem('gdrive_auto_login', 'true');
+            refreshTokenFromServer().then(token => {
+                if (!token) return;
+                if (typeof showToast === 'function') showToast("🟢 Đã kết nối Google Drive!", "var(--btn-success)");
+                updateGDriveModalUI();
+                if (typeof loadSavedProjects === 'function') loadSavedProjects();
+                if (typeof syncHistoryFromDrive === 'function') syncHistoryFromDrive();
+            });
+        } else if (typeof showToast === 'function') {
+            showToast("Đăng nhập Google Drive không thành công, hãy thử lại.", "var(--btn-danger)");
+        }
+        return;
+    }
     if (window.location.hash && window.location.hash.includes('access_token')) {
         const hash = window.location.hash.substring(1);
         const params = new URLSearchParams(hash);
@@ -90,15 +146,22 @@ function checkUrlForOAuthToken() {
     }
 }
 
-function triggerGoogleRedirectLogin() {
+async function triggerGoogleRedirectLogin() {
+    try {
+        const res = await fetch('/api/gdrive-auth?action=status');
+        if (res.ok && (await res.json()).configured) {
+            window.location.href = '/api/gdrive-auth?action=start';
+            return;
+        }
+    } catch (e) { /* không có máy chủ: dùng cách đăng nhập cũ */ }
+    localStorage.removeItem(SERVER_AUTH_KEY);
     const redirectUri = window.location.origin;
     const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
         `client_id=${CLIENT_ID}&` +
         `redirect_uri=${encodeURIComponent(redirectUri)}&` +
         `response_type=token&` +
         `scope=${encodeURIComponent(SCOPES)}&` +
-        `include_granted_scopes=true&` +
-        `prompt=consent`;
+        `include_granted_scopes=true`;
 
     window.location.href = authUrl;
 }
@@ -110,6 +173,8 @@ function disconnectGDrive() {
         localStorage.removeItem('gdrive_access_token');
         localStorage.removeItem('gdrive_token_expires');
         localStorage.removeItem('gdrive_auto_login'); 
+        if (localStorage.getItem(SERVER_AUTH_KEY) === 'true') callGDriveAuth('logout').catch(() => {});
+        localStorage.removeItem(SERVER_AUTH_KEY);
         if (typeof showToast === 'function') showToast("Đã ngắt kết nối Google Drive!", "var(--btn-info)");
         updateGDriveModalUI();
         if (typeof calculateStorageMetrics === 'function') calculateStorageMetrics();

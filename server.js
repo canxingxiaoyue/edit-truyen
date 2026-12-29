@@ -5,6 +5,7 @@ dotenv.config({ path: '.env.local' });
 dotenv.config();
 
 const { default: projectsHandler } = await import('./api/projects.js');
+const { default: gdriveAuthHandler } = await import('./api/gdrive-auth.js');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -21,6 +22,8 @@ app.all('/api/projects', async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
+
+app.all('/api/gdrive-auth', gdriveAuthHandler);
 
 app.listen(PORT, () => {
     console.log(`\n==================================================`);

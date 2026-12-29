@@ -23,6 +23,8 @@
     <script src="js/trie-engine.js" defer></script>
     <script src="js/sync-selection.js" defer></script>
     <script src="js/editor.js" defer></script>
+    <script src="js/spell-dict-vi.js" defer></script>
+    <script src="js/spell-check.js" defer></script>
     <script src="js/metadata.js" defer></script>
     <script src="js/search-replace.js" defer></script>
     <script src="js/modals-history.js" defer></script>
@@ -134,6 +136,7 @@
                 <button class="btn-tool" id="btn-replace-show">🔍 Tìm & Thay thế</button>
                 <button class="btn-tool" id="btn-history-show" title="Xem lịch sử sửa đổi biên dịch">📜 Lịch sử</button>
                 <button type="button" class="btn-tool" id="btn-shortcuts-manager" title="Quản lý và bật/tắt viết tắt tự động (Space / Enter)">⚡ Viết tắt</button>
+                <button type="button" class="btn-tool" id="btn-spell-manager" title="Bật/Tắt kiểm tra chính tả và quản lý từ điển cá nhân">🔤 Chính tả</button>
 
                 <div class="divider"></div>
 
@@ -652,6 +655,28 @@
                 <button type="button" class="btn-file" id="btn-close-gdrive-modal">Đóng</button>
                 <button type="button" class="btn-danger" id="btn-disconnect-gdrive" style="display:none;">Ngắt kết nối</button>
                 <button type="button" class="btn-sage-gdrive-login" id="btn-login-gdrive">🌿 Đăng nhập Google Drive</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HỘP THOẠI MODAL: KIỂM TRA CHÍNH TẢ & TỪ ĐIỂN CÁ NHÂN -->
+    <div class="modal-overlay" id="modal-spell">
+        <div class="modal-content spell-modal">
+            <h3>🔤 Kiểm tra chính tả</h3>
+            <label class="spell-toggle"><input type="checkbox" id="spell-enabled"> Bật kiểm tra cho Bản ê đít, Bản bê ta và Chú thích</label>
+            <p class="spell-warning" id="spell-unsupported" hidden>Trình duyệt này chưa hỗ trợ gạch chân. Gợi ý vẫn hiện khi gõ xong từ hoặc bấm vào từ. Hãy dùng Chrome, Edge, Firefox hoặc Safari bản mới.</p>
+            <div class="spell-add-row">
+                <input type="text" id="spell-word-input" placeholder="Thêm tên riêng, địa danh, thuật ngữ (cách nhau bằng dấu phẩy)">
+                <button type="button" class="btn-add btn-sm" id="btn-spell-add">➕ Thêm</button>
+            </div>
+            <input type="text" id="spell-word-search" placeholder="🔍 Tìm trong từ điển cá nhân...">
+            <div class="spell-count">Đã thêm: <strong id="spell-word-count">0</strong> mục. Tên nhân vật và thuật ngữ trong mục "Thông tin truyện" được tự động chấp nhận.</div>
+            <ul id="spell-word-list" translate="no"></ul>
+            <div class="modal-actions">
+                <button type="button" class="btn-file btn-sm" id="btn-spell-close" style="margin-right:auto;">Đóng</button>
+                <button type="button" class="btn-tool btn-sm" id="btn-spell-import">📂 Nhập JSON</button>
+                <button type="button" class="btn-tool btn-sm" id="btn-spell-export">💾 Xuất JSON</button>
+                <input type="file" id="spell-import-file" accept=".json" style="display:none">
             </div>
         </div>
     </div>

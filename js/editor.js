@@ -641,11 +641,26 @@ function renderTable() {
 
     if (typeof nameQTEngine !== 'undefined' && nameQTEngine.process) {
         data.forEach((row, idx) => {
-            if (row.raw) rowTokensMap[idx] = nameQTEngine.process(normalizeUnicodeText(row.raw.replace(/<[^>]+>/g, ''))).tokens;
+            if (row.raw) setLazyRowTokens(idx, row.raw);
         });
     }
 
     updateWordCounts();
+}
+
+// Chỉ tách từ Name QT khi thật sự cần (lúc bôi đen), không chạy cho mọi hàng mỗi lần vẽ bảng
+function setLazyRowTokens(idx, raw) {
+    const keep = value => Object.defineProperty(rowTokensMap, idx, { value, writable: true, enumerable: true, configurable: true });
+    Object.defineProperty(rowTokensMap, idx, {
+        configurable: true,
+        enumerable: true,
+        get() {
+            const tokens = nameQTEngine.process(normalizeUnicodeText(raw.replace(/<[^>]+>/g, ''))).tokens;
+            keep(tokens);
+            return tokens;
+        },
+        set: keep
+    });
 }
 
 function appendRowToDOM(rowObj, index) {

@@ -35,7 +35,7 @@
                 box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
                 display: flex;
                 flex-direction: column;
-                z-index: 1000;
+                z-index: 999;
                 overflow: hidden;
                 font-family: inherit;
                 transition: height 0.2s ease, opacity 0.2s ease, transform 0.2s ease;

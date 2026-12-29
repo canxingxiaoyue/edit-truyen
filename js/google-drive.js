@@ -114,7 +114,7 @@ function checkUrlForOAuthToken() {
             localStorage.setItem('gdrive_auto_login', 'true');
             refreshTokenFromServer().then(token => {
                 if (!token) return;
-                if (typeof showToast === 'function') showToast("🟢 Đã kết nối Google Drive!", "var(--btn-success)");
+                if (typeof showToast === 'function') showToast("Đã kết nối Google Drive!", "var(--btn-success)");
                 updateGDriveModalUI();
                 if (typeof loadSavedProjects === 'function') loadSavedProjects();
                 if (typeof syncHistoryFromDrive === 'function') syncHistoryFromDrive();
@@ -138,7 +138,7 @@ function checkUrlForOAuthToken() {
             localStorage.setItem('gdrive_auto_login', 'true'); 
 
             history.replaceState(null, null, window.location.pathname + window.location.search);
-            if (typeof showToast === 'function') showToast("🟢 Đã kết nối Google Drive thành công!", "var(--btn-success)");
+            if (typeof showToast === 'function') showToast("Đã kết nối Google Drive thành công!", "var(--btn-success)");
             
             if (typeof loadSavedProjects === 'function') loadSavedProjects();
             if (typeof syncHistoryFromDrive === 'function') syncHistoryFromDrive();
@@ -227,7 +227,7 @@ async function showDriveAccount() {
     if (info) {
         const mb = (info.usage / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
         const total = info.limit ? ` / ${(info.limit / 1073741824).toLocaleString('vi-VN', { maximumFractionDigits: 0 })} GB` : '';
-        text = `👤 ${info.email} • Đã dùng ${mb} MB${total}`;
+        text = `${info.email} • Đã dùng ${mb} MB${total}`;
     }
     document.querySelectorAll('[data-gdrive-account]').forEach(el => { el.textContent = text; });
 
@@ -253,13 +253,13 @@ function updateGDriveModalUI() {
     const connected = isGDriveConnected();
 
     if (connected) {
-        if (statusBox) statusBox.innerHTML = `Trạng thái: <strong><span style="color:#059669;">🟢 Đã kết nối Google Drive</span></strong><div data-gdrive-account>Đang lấy thông tin tài khoản...</div>`;
+        if (statusBox) statusBox.innerHTML = `Trạng thái: <strong><span style="color:#059669;">Đã kết nối Google Drive</span></strong><div data-gdrive-account>Đang lấy thông tin tài khoản...</div>`;
         showDriveAccount();
-        if (loginBtn) loginBtn.innerHTML = '🌿 Đổi tài khoản khác';
+        if (loginBtn) loginBtn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-leaf></use></svg> Đổi tài khoản khác';
         if (logoutBtn) logoutBtn.style.display = 'inline-block';
     } else {
-        if (statusBox) statusBox.innerHTML = `Trạng thái: <strong><span style="color:#d97706;">🟡 Chưa kết nối Google Drive</span></strong>`;
-        if (loginBtn) loginBtn.innerHTML = '🌿 Đăng nhập Google Drive';
+        if (statusBox) statusBox.innerHTML = `Trạng thái: <strong><span style="color:#d97706;">Chưa kết nối Google Drive</span></strong>`;
+        if (loginBtn) loginBtn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-leaf></use></svg> Đăng nhập Google Drive';
         if (logoutBtn) logoutBtn.style.display = 'none';
     }
 }

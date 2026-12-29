@@ -168,14 +168,14 @@ function switchTab(tabId) {
     document.querySelectorAll('.tab-section-content').forEach(section => section.classList.remove('active'));
     
     if (tabId === 'edit-tool') {
-        if (typeof activeTab !== 'undefined') window.activeTab = 'edit-tool';
+        activeTab = 'edit-tool';
         document.getElementById('tab-edit')?.classList.add('active');
         document.getElementById('edit-tool-section')?.classList.add('active');
         const toolbars = document.getElementById('edit-tool-toolbars');
         if (toolbars) toolbars.style.display = 'block';
         if (typeof renderTable === 'function') renderTable();
     } else {
-        if (typeof activeTab !== 'undefined') window.activeTab = 'story-info';
+        activeTab = 'story-info';
         document.getElementById('tab-story')?.classList.add('active');
         document.getElementById('story-info-section')?.classList.add('active');
         const toolbars = document.getElementById('edit-tool-toolbars');

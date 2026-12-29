@@ -186,14 +186,14 @@ function metaUndo() {
     metaRedoStack.push(cur);
     metadata = normalizeMetadata(JSON.parse(prev));
     renderMetadata(); saveMetadata(); updateUndoRedoButtonsState();
-    if(typeof showToast === 'function') showToast('↩️ Đã hoàn tác', 'var(--btn-info)');
+    if(typeof showToast === 'function') showToast('Đã hoàn tác', 'var(--btn-info)');
 }
 function metaRedo() {
     if (metaRedoStack.length === 0) return;
     metaUndoStack.push(JSON.stringify(metadata));
     metadata = normalizeMetadata(JSON.parse(metaRedoStack.pop()));
     renderMetadata(); saveMetadata(); updateUndoRedoButtonsState();
-    if(typeof showToast === 'function') showToast('🔁 Đã làm lại', 'var(--btn-info)');
+    if(typeof showToast === 'function') showToast('Đã làm lại', 'var(--btn-info)');
 }
 
 function selectInfoCard(el, section, originalIndex) {
@@ -216,7 +216,7 @@ function ensureSectionSearchBars() {
         const body = document.getElementById(id);
         if (body && !document.getElementById(wrapId)) {
             const w = document.createElement('div'); w.className = 'section-search-bar-wrap';
-            w.innerHTML = `<div class="section-search-inner"><span class="section-search-icon">🔍</span><input type="text" id="${wrapId}" class="section-search-input" placeholder="${ph}" autocomplete="off"/><button type="button" id="clr-${wrapId}" class="btn-clear-section-search" style="display:none;" title="Xóa">&times;</button></div>`;
+            w.innerHTML = `<div class="section-search-inner"><span class="section-search-icon"><svg class=ic aria-hidden=true><use href=#i-search></use></svg></span><input type="text" id="${wrapId}" class="section-search-input" placeholder="${ph}" autocomplete="off"/><button type="button" id="clr-${wrapId}" class="btn-clear-section-search" style="display:none;" title="Xóa">&times;</button></div>`;
             body.parentNode.insertBefore(w, body);
             const input = w.querySelector(`#${wrapId}`), clr = w.querySelector(`#clr-${wrapId}`);
             input.addEventListener('input', (e) => {
@@ -249,7 +249,7 @@ function renderCharacters() {
         const div = document.createElement('div'); div.className = `meta-card-block ${activeInfoRows.characters === idx ? 'active-info-card' : ''}`;
         div.onclick = () => selectInfoCard(div, 'characters', idx);
         div.innerHTML = `
-            <div class="meta-card-header"><span>Nhân vật ${idx + 1}</span><button class="btn-card-del">🗑️</button></div>
+            <div class="meta-card-header"><span>Nhân vật ${idx + 1}</span><button class="btn-card-del"><svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg></button></div>
             ${['Tên tiếng Trung:c1', 'Tên tiếng Việt:c2', 'Ngôi thứ 3 người khác gọi:c3', 'Miêu tả nhân vật:c4', 'Ngôi thứ ba:c5'].map(f => {
                 const [l, k] = f.split(':'); return `<div class="meta-field-row"><span class="meta-field-label">${l}:</span><div class="meta-field-value" contenteditable="true" data-f="${k}">${char[k]}</div></div>`;
             }).join('')}
@@ -258,7 +258,7 @@ function renderCharacters() {
         div.querySelector('.btn-card-del').addEventListener('click', e => { e.stopPropagation(); deleteCharacterRow(idx); });
         c.appendChild(div);
     });
-    if (match===0 && metadata.characters.length>0) c.innerHTML = '<div class="meta-no-result">🔍 Không tìm thấy nhân vật phù hợp.</div>';
+    if (match===0 && metadata.characters.length>0) c.innerHTML = '<div class="meta-no-result"><svg class=ic aria-hidden=true><use href=#i-search></use></svg> Không tìm thấy nhân vật phù hợp.</div>';
 }
 
 function renderPronouns() {
@@ -271,7 +271,7 @@ function renderPronouns() {
         const div = document.createElement('div'); div.className = `meta-card-block ${activeInfoRows.pronouns === idx ? 'active-info-card' : ''}`;
         div.onclick = () => selectInfoCard(div, 'pronouns', idx);
         div.innerHTML = `
-            <div class="meta-card-header"><span>Cặp xưng hô ${idx + 1}</span><button class="btn-card-del">🗑️</button></div>
+            <div class="meta-card-header"><span>Cặp xưng hô ${idx + 1}</span><button class="btn-card-del"><svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg></button></div>
             ${['A:c1', 'B:c2', 'A-B:c3', 'B-A:c4', 'Ghi chú:c5'].map(f => {
                 const [l, k] = f.split(':'); return `<div class="meta-field-row"><span class="meta-field-label">${l}:</span><div class="meta-field-value" contenteditable="true" data-f="${k}">${pro[k]}</div></div>`;
             }).join('')}
@@ -280,7 +280,7 @@ function renderPronouns() {
         div.querySelector('.btn-card-del').addEventListener('click', e => { e.stopPropagation(); deletePronounRow(idx); });
         c.appendChild(div);
     });
-    if (match===0 && metadata.pronouns.length>0) c.innerHTML = '<div class="meta-no-result">🔍 Không tìm thấy cặp xưng hô phù hợp.</div>';
+    if (match===0 && metadata.pronouns.length>0) c.innerHTML = '<div class="meta-no-result"><svg class=ic aria-hidden=true><use href=#i-search></use></svg> Không tìm thấy cặp xưng hô phù hợp.</div>';
 }
 
 function renderTerms() {
@@ -300,13 +300,13 @@ function renderTerms() {
             <td><div class="meta-field-value term-cell" contenteditable="true" data-f="c1">${term.c1||''}</div></td>
             <td><div class="meta-field-value term-cell" contenteditable="true" data-f="c2">${term.c2||''}</div></td>
             <td><div class="meta-field-value term-cell" contenteditable="true" data-f="c3">${term.c3||''}</div></td>
-            <td class="term-del-cell"><button class="btn-card-del" title="Xóa thuật ngữ này">🗑️</button></td>
+            <td class="term-del-cell"><button class="btn-card-del" title="Xóa thuật ngữ này"><svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg></button></td>
         `;
         tr.querySelectorAll('[contenteditable]').forEach(el => el.addEventListener('input', e => { metadata.terms[idx][e.target.dataset.f] = e.target.innerHTML; handleMetaTypingInput(); debounceMetaSave(); }));
         tr.querySelector('.btn-card-del').addEventListener('click', e => { e.stopPropagation(); deleteTermRow(idx); });
         tbody.appendChild(tr);
     });
-    if (match===0 && metadata.terms.length>0) c.innerHTML = '<div class="meta-no-result">🔍 Không tìm thấy từ ngữ phù hợp.</div>';
+    if (match===0 && metadata.terms.length>0) c.innerHTML = '<div class="meta-no-result"><svg class=ic aria-hidden=true><use href=#i-search></use></svg> Không tìm thấy từ ngữ phù hợp.</div>';
     else c.appendChild(table);
 }
 
@@ -572,7 +572,7 @@ function parseMetadataProse(text) {
 function ensureProseImportButton() {
     let btn = document.getElementById('btn-import-prose-meta');
     if (btn) {
-        btn.innerHTML = '📄 Text tạo bảng';
+        btn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-file-text></use></svg> Text tạo bảng';
         btn.title = 'Tự động tạo bảng thông tin từ văn bản';
         btn.onclick = openProseImportModal;
         return;
@@ -583,7 +583,7 @@ function ensureProseImportButton() {
     btn.type = 'button'; btn.id = 'btn-import-prose-meta';
     btn.className = `${copyAllBtn.className || ''} btn-prose-import-trigger`;
     btn.style.marginLeft = '8px';
-    btn.innerHTML = '📄 Text tạo bảng';
+    btn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-file-text></use></svg> Text tạo bảng';
     btn.title = 'Tự động tạo bảng thông tin từ văn bản';
     btn.onclick = openProseImportModal;
     copyAllBtn.parentNode.insertBefore(btn, copyAllBtn.nextSibling);
@@ -665,7 +665,7 @@ function openProseImportModal() {
         modal.innerHTML = `
             <div class="modal-box" style="width: 860px; max-width: 96%; max-height: 94vh; display: flex; flex-direction: column; background: var(--bg-card, #fff); border-radius: 12px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.3);">
                 <div style="padding: 14px 18px; border-bottom: 1px solid var(--border-color); background: var(--header-bg); display: flex; justify-content: space-between; align-items: center;">
-                    <h3 style="margin:0; font-size:16px;">📄 Text tạo bảng thông tin</h3>
+                    <h3 style="margin:0; font-size:16px;"><svg class=ic aria-hidden=true><use href=#i-file-text></use></svg> Text tạo bảng thông tin</h3>
                     <button class="btn-close-prose-modal" style="background:none; border:none; font-size:22px; cursor:pointer; color:var(--text-muted);">&times;</button>
                 </div>
                 <div style="padding: 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px;">
@@ -678,17 +678,17 @@ function openProseImportModal() {
                     </div>
                     <div class="prose-textarea-wrap">
                         <textarea id="prose-import-textarea" class="prose-textarea" placeholder="Dán văn bản có cấu trúc chuẩn vào đây...&#10;&#10;Tên truyện: ...&#10;1. Nhân vật trong truyện&#10;Nhân vật 1&#10;- Tên tiếng Trung: ...&#10;2. Xưng hô&#10;Cặp xưng hô 1&#10;- A: ...&#10;3. Thống nhất từ ngữ&#10;| Từ gốc | Cách dịch | Ghi chú |"></textarea>
-                        <button id="btn-clear-textarea" class="btn-clear-textarea" title="Xóa trắng ô nhập liệu">🗑 Xóa text</button>
+                        <button id="btn-clear-textarea" class="btn-clear-textarea" title="Xóa trắng ô nhập liệu"><svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg> Xóa text</button>
                     </div>
                     <div style="display:flex; justify-content: space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                         <span style="font-size:12px; color:gray;">Xem trước &amp; chỉnh sửa bên dưới trước khi lưu. Sửa văn bản gốc sẽ phân tích lại từ đầu.</span>
-                        <button id="btn-prose-preview" style="padding: 6px 16px; background:#2563eb; color:#fff; border:none; border-radius:6px; font-weight:600; cursor:pointer; transition:0.15s;">🔄 Phân tích lại</button>
+                        <button id="btn-prose-preview" style="padding: 6px 16px; background:#2563eb; color:#fff; border:none; border-radius:6px; font-weight:600; cursor:pointer; transition:0.15s;"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Phân tích lại</button>
                     </div>
                     <div id="prose-preview-result" class="prose-preview-box" style="display:none;"></div>
                 </div>
                 <div style="padding: 12px 18px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; background: var(--th-bg);">
                     <button class="btn-close-prose-modal" style="padding: 8px 16px; font-weight:600; border: 1px solid #cbd5e1; border-radius: 6px; background: transparent; color: var(--text-color); cursor: pointer;">Hủy</button>
-                    <button id="btn-prose-create" disabled style="padding: 8px 20px; font-weight: 600; border: none; border-radius: 6px; background: #10b981; color: #fff; cursor: not-allowed; opacity: 0.5;">✨ Lưu vào bảng</button>
+                    <button id="btn-prose-create" disabled style="padding: 8px 20px; font-weight: 600; border: none; border-radius: 6px; background: #10b981; color: #fff; cursor: not-allowed; opacity: 0.5;">Lưu vào bảng</button>
                 </div>
             </div>`;
         document.body.appendChild(modal);
@@ -730,14 +730,14 @@ function openProseImportModal() {
             const res = parseMetadataProse(text);
             resBox.style.display = 'block'; resBox.innerHTML = '';
             if (!res.success) {
-                resBox.appendChild(el('div', 'pv-error', '❌ ' + res.message));
+                resBox.appendChild(el('div', 'pv-error', '' + res.message));
                 setCreate(false); parsed = null; return;
             }
             parsed = res;
             const d = res.data, un = res.unclassified;
 
             const sum = el('div', 'pv-summary');
-            sum.innerHTML = `<b>✅ Đã phân loại:</b> ${d.title ? 'tên truyện, ' : ''}<b>${d.characters.length}</b> nhân vật · <b>${d.pronouns.length}</b> cặp xưng hô · <b>${d.terms.length}</b> thuật ngữ`
+            sum.innerHTML = `<b><svg class=ic aria-hidden=true><use href=#i-circle-check></use></svg> Đã phân loại:</b> ${d.title ? 'tên truyện, ' : ''}<b>${d.characters.length}</b> nhân vật · <b>${d.pronouns.length}</b> cặp xưng hô · <b>${d.terms.length}</b> thuật ngữ`
                 + (un.length ? ` · <b class="pv-warn">${un.length} dòng chưa phân loại</b>` : '');
             resBox.appendChild(sum);
 
@@ -804,7 +804,7 @@ function openProseImportModal() {
                     sel.addEventListener('change', () => { u.dest = sel.value; });
                     row.appendChild(info); row.appendChild(sel); wrap.appendChild(row);
                 });
-                resBox.appendChild(mkSection('⚠️ Chưa phân loại — cần bạn kiểm tra', un.length, 'pv-unclassified', wrap));
+                resBox.appendChild(mkSection('Chưa phân loại — cần bạn kiểm tra', un.length, 'pv-unclassified', wrap));
             }
             setCreate(true);
         };
@@ -822,7 +822,7 @@ function openProseImportModal() {
                 const reader = new FileReader();
                 reader.onload = ev => { ta.value = ev.target.result; renderPreview(); };
                 reader.readAsText(file);
-            } else if (typeof showToast === 'function') showToast('⚠️ Chỉ hỗ trợ kéo thả file .txt hoặc .md', 'var(--btn-warning)');
+            } else if (typeof showToast === 'function') showToast('Chỉ hỗ trợ kéo thả file .txt hoặc .md', 'var(--btn-warning)');
         });
 
         createBtn.onclick = () => {
@@ -830,7 +830,7 @@ function openProseImportModal() {
             const mode = modal.querySelector('input[name="importMode"]:checked').value;
             const pending = parsed.unclassified.filter(u => !u.dest).length;
             if (pending > 0 && !confirm(`Còn ${pending} dòng chưa phân loại sẽ KHÔNG được nhập vào bảng.\n\nBạn có muốn tiếp tục?`)) return;
-            if (mode === 'replace' && !confirm("⚠️ Chế độ THAY THẾ TOÀN BỘ:\nDữ liệu cũ trong tab này sẽ BỊ XÓA HOÀN TOÀN và ghi đè bằng dữ liệu vừa phân tích.\n\nBạn có chắc chắn tiếp tục?")) return;
+            if (mode === 'replace' && !confirm("Chế độ THAY THẾ TOÀN BỘ:\nDữ liệu cũ trong tab này sẽ BỊ XÓA HOÀN TOÀN và ghi đè bằng dữ liệu vừa phân tích.\n\nBạn có chắc chắn tiếp tục?")) return;
 
             saveMetaUndoState();
             mergeData(mode, buildFinalProseData(parsed));
@@ -840,7 +840,7 @@ function openProseImportModal() {
             lastMetaHistoryTime = 0; debounceMetaSave();   // ghi một mốc lịch sử thông tin truyện
 
             modal.classList.remove('show');
-            if (typeof showToast === 'function') showToast(`✅ Đã nạp thành công (Chế độ: ${mode === 'replace' ? 'Thay thế' : 'Bổ sung'})`, 'var(--btn-success)');
+            if (typeof showToast === 'function') showToast(`Đã nạp thành công (Chế độ: ${mode === 'replace' ? 'Thay thế' : 'Bổ sung'})`, 'var(--btn-success)');
         };
 
         modal.querySelectorAll('.btn-close-prose-modal').forEach(b => b.onclick = () => modal.classList.remove('show'));
@@ -853,13 +853,13 @@ function openProseImportModal() {
 
 // ================= RENDER TOÀN BỘ SỰ KIỆN KHỞI TẠO =================
 function resetMetadata() {
-    if (confirm("⚠️ Bạn có chắc chắn muốn XÓA TOÀN BỘ thông tin truyện?")) {
+    if (confirm("Bạn có chắc chắn muốn XÓA TOÀN BỘ thông tin truyện?")) {
         saveMetaUndoState();
         if (typeof addMetaHistoryEntry === 'function') addMetaHistoryEntry();
         metadata = { title: '', characters: [{ c1: '', c2: '', c3: '', c4: '', c5: '' }], pronouns: [{ c1: '', c2: '', c3: '', c4: '', c5: '' }], terms: [{ c1: '', c2: '', c3: '' }] };
         activeInfoRows = { characters: -1, pronouns: -1, terms: -1 };
         saveMetadata(); renderMetadata();
-        if (typeof showToast === 'function') showToast('🔄 Đã làm mới toàn bộ thông tin truyện!', 'var(--btn-warning)');
+        if (typeof showToast === 'function') showToast('Đã làm mới toàn bộ thông tin truyện!', 'var(--btn-warning)');
     }
 }
 
@@ -869,7 +869,7 @@ function exportMetadata() {
     let safeTitle = metadata.title ? metadata.title.trim().replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_') : "export";
     let fileName = "thong_tin_truyen_" + safeTitle + ".json";
     dlAnchor.setAttribute("download", fileName); dlAnchor.click();
-    if(typeof showToast === 'function') showToast(`💾 Đã xuất file [ ${fileName} ]!`, 'var(--btn-success)');
+    if(typeof showToast === 'function') showToast(`Đã xuất file [ ${fileName} ]!`, 'var(--btn-success)');
 }
 
 function handleMetadataImport(event) {
@@ -882,7 +882,7 @@ function handleMetadataImport(event) {
                 saveMetaUndoState(); metadata = normalizeMetadata(imported);
                 debounceMetaSave(); renderMetadata();
                 if (typeof addMetaHistoryEntry === 'function') addMetaHistoryEntry();
-                showToast('📂 Nhập thông tin truyện thành công!', 'var(--btn-success)');
+                showToast('Nhập thông tin truyện thành công!', 'var(--btn-success)');
             } else alert("Định dạng file không khớp!");
         } catch (err) { alert("Lỗi đọc cấu hình JSON!"); }
     };
@@ -897,7 +897,7 @@ function initMetadataEvents() {
     document.getElementById('btn-add-term')?.addEventListener('click', () => addTermRow());
 
     const delActive = (key, fn, what) => () => {
-        if (activeInfoRows[key] < 0) { if (typeof showToast === 'function') showToast(`⚠️ Hãy bấm chọn ${what} cần xóa trước`, 'var(--btn-warning)'); return; }
+        if (activeInfoRows[key] < 0) { if (typeof showToast === 'function') showToast(`Hãy bấm chọn ${what} cần xóa trước`, 'var(--btn-warning)'); return; }
         fn();
     };
     document.getElementById('btn-delete-char')?.addEventListener('click', delActive('characters', deleteCharacterRow, 'một nhân vật'));

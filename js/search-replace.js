@@ -76,9 +76,9 @@ function runHighlightAll() {
     if (highlightedCount > 0) {
         if (typeof renderTable === 'function') renderTable();
         if (typeof debounceSave === 'function') debounceSave();
-        if (typeof showToast === 'function') showToast(`🖌️ Đã tô sáng kết quả tìm thấy!`, 'var(--btn-info)');
+        if (typeof showToast === 'function') showToast(`Đã tô sáng kết quả tìm thấy!`, 'var(--btn-info)');
     } else {
-        if (typeof showToast === 'function') showToast(`❌ Không tìm thấy kết quả phù hợp!`, 'var(--btn-danger)');
+        if (typeof showToast === 'function') showToast(`Không tìm thấy kết quả phù hợp!`, 'var(--btn-danger)');
     }
 }
 
@@ -112,9 +112,9 @@ function clearAllHighlights() {
     if (cleared) {
         if (typeof renderTable === 'function') renderTable();
         if (typeof debounceSave === 'function') debounceSave();
-        if (typeof showToast === 'function') showToast(`🧹 Đã xóa nhãn tô sáng!`, 'var(--btn-secondary)');
+        if (typeof showToast === 'function') showToast(`Đã xóa nhãn tô sáng!`, 'var(--btn-secondary)');
     } else {
-        if (typeof showToast === 'function') showToast(`⚠️ Không có chữ nào đang được tô sáng!`, 'var(--btn-warning)');
+        if (typeof showToast === 'function') showToast(`Không có chữ nào đang được tô sáng!`, 'var(--btn-warning)');
     }
 }
 
@@ -175,13 +175,13 @@ function runReplaceNext() {
                     }
 
                     if (typeof debounceSave === 'function') debounceSave();
-                    if (typeof showToast === 'function') showToast(`✔️ Đã thay thế thành công 1 vị trí!`, 'var(--btn-success)');
+                    if (typeof showToast === 'function') showToast(`Đã thay thế thành công 1 vị trí!`, 'var(--btn-success)');
                     return;
                 }
             }
         }
     }
-    if (typeof showToast === 'function') showToast(`❌ Không tìm thấy kết quả nào khác!`, 'var(--btn-danger)');
+    if (typeof showToast === 'function') showToast(`Không tìm thấy kết quả nào khác!`, 'var(--btn-danger)');
 }
 
 // 5. THAY THẾ TOÀN BỘ (REPLACE ALL)
@@ -230,9 +230,9 @@ function runReplaceAll() {
     if (replacedCount > 0) {
         if (typeof renderTable === 'function') renderTable();
         if (typeof debounceSave === 'function') debounceSave();
-        if (typeof showToast === 'function') showToast(`✔️ Đã thay thế toàn bộ ${replacedCount} vị trí!`, 'var(--btn-success)');
+        if (typeof showToast === 'function') showToast(`Đã thay thế toàn bộ ${replacedCount} vị trí!`, 'var(--btn-success)');
     } else {
-        if (typeof showToast === 'function') showToast(`❌ Không tìm thấy kết quả nào để thay thế!`, 'var(--btn-danger)');
+        if (typeof showToast === 'function') showToast(`Không tìm thấy kết quả nào để thay thế!`, 'var(--btn-danger)');
     }
 
     closeReplaceModal();

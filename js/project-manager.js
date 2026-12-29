@@ -547,16 +547,16 @@ function renderStoryViewBar() {
         const infoCount = countInfoProjects(st.id);
         bar.innerHTML = `
             <button type="button" class="btn-tool btn-sm" id="btn-story-back">← Danh sách truyện</button>
-            <strong style="flex:1; min-width:120px;">📚 ${escapeHTML(st.name)}</strong>
-            <button type="button" class="btn-tool btn-sm" id="btn-story-add-info" ${infoCount >= MAX_INFO_PER_STORY ? 'disabled' : ''} title="Tối đa ${MAX_INFO_PER_STORY} mục Thông tin truyện mỗi truyện">➕ Thông tin truyện (${infoCount}/${MAX_INFO_PER_STORY})</button>
-            <button type="button" class="btn-add btn-sm" id="btn-story-add-chapter">➕ Chương mới</button>`;
+            <strong style="flex:1; min-width:120px;"><svg class=ic aria-hidden=true><use href=#i-library></use></svg> ${escapeHTML(st.name)}</strong>
+            <button type="button" class="btn-tool btn-sm" id="btn-story-add-info" ${infoCount >= MAX_INFO_PER_STORY ? 'disabled' : ''} title="Tối đa ${MAX_INFO_PER_STORY} mục Thông tin truyện mỗi truyện"><svg class=ic aria-hidden=true><use href=#i-plus></use></svg> Thông tin truyện (${infoCount}/${MAX_INFO_PER_STORY})</button>
+            <button type="button" class="btn-add btn-sm" id="btn-story-add-chapter"><svg class=ic aria-hidden=true><use href=#i-plus></use></svg> Chương mới</button>`;
         document.getElementById('btn-story-back').onclick = backToStoryList;
         document.getElementById('btn-story-add-info').onclick = handleAddInfoProject;
         document.getElementById('btn-story-add-chapter').onclick = handleCreateEmptyChapter;
     } else {
         bar.innerHTML = `
-            <strong style="flex:1;">📚 Danh sách truyện</strong>
-            <button type="button" class="btn-add btn-sm" id="btn-story-new">➕ Tạo truyện mới</button>`;
+            <strong style="flex:1;"><svg class=ic aria-hidden=true><use href=#i-library></use></svg> Danh sách truyện</strong>
+            <button type="button" class="btn-add btn-sm" id="btn-story-new"><svg class=ic aria-hidden=true><use href=#i-plus></use></svg> Tạo truyện mới</button>`;
         document.getElementById('btn-story-new').onclick = handleCreateStory;
     }
 }
@@ -566,7 +566,7 @@ function projectActionsCellHTML(id, openTitle) {
         <td style="text-align:right;">
             <div class="proj-actions-cell">
                 <button type="button" class="btn-proj-main-open btn-open-proj" data-id="${id}" title="${openTitle}">
-                    <span>📂</span> Mở
+                    <span><svg class=ic aria-hidden=true><use href=#i-folder-open></use></svg></span> Mở
                 </button>
                 <button type="button" class="btn-proj-more-menu" data-id="${id}" title="Thao tác khác" aria-label="Thao tác khác">
                     ⋮
@@ -611,7 +611,7 @@ function renderStoryRows(listBody) {
         const tr = document.createElement('tr');
         tr.innerHTML = `
             ${batchCellHTML(s.id)}
-            <td><strong>📚 ${escapeHTML(s.name)}</strong></td>
+            <td><strong><svg class=ic aria-hidden=true><use href=#i-library></use></svg> ${escapeHTML(s.name)}</strong></td>
             <td style="text-align:center;">${s.chapterCount.toLocaleString('vi-VN')} chương</td>
             <td style="text-align:center; font-size:0.85rem;">${formatDate(s.updatedAt)}</td>
             <td style="text-align:center;">${(s.size / 1024).toFixed(1)} KB</td>
@@ -644,7 +644,7 @@ function renderChapterRows(listBody) {
 
         const nameCell = isInfo
             ? `<strong>ℹ️ ${escapeHTML(proj.name)}</strong><span style="font-size:0.75rem; background:var(--btn-info); color:white; padding:2px 6px; border-radius:4px; margin-left:6px;">Thông tin truyện</span>`
-            : `<strong>📄 ${escapeHTML(proj.name)}</strong>${isCurrentOpen ? '<span style="font-size:0.75rem; background:var(--btn-success); color:white; padding:2px 6px; border-radius:4px; margin-left:6px;">Đang mở</span>' : ''}`;
+            : `<strong><svg class=ic aria-hidden=true><use href=#i-file-text></use></svg> ${escapeHTML(proj.name)}</strong>${isCurrentOpen ? '<span style="font-size:0.75rem; background:var(--btn-success); color:white; padding:2px 6px; border-radius:4px; margin-left:6px;">Đang mở</span>' : ''}`;
 
         tr.innerHTML = `
             ${batchCellHTML(proj.id)}
@@ -692,11 +692,11 @@ async function handleCreateStory() {
     if (name === null) return;
     name = name.trim();
     if (!name) {
-        showToast("⚠️ Tên truyện không được để trống!", "var(--btn-warning)");
+        showToast("Tên truyện không được để trống!", "var(--btn-warning)");
         return;
     }
     if (findStoryByName(name)) {
-        showToast(`⚠️ Truyện "${name}" đã tồn tại!`, "var(--btn-warning)");
+        showToast(`Truyện "${name}" đã tồn tại!`, "var(--btn-warning)");
         return;
     }
     const st = createStoryLocal(name);
@@ -706,7 +706,7 @@ async function handleCreateStory() {
         await pushStoryToDrive(st);
         renderMyProjectsListUI();
     }
-    showToast(`📚 Đã tạo truyện "${st.name}"!`, "var(--btn-success)");
+    showToast(`Đã tạo truyện "${st.name}"!`, "var(--btn-success)");
 }
 
 async function handleRenameStory(storyId) {
@@ -716,21 +716,21 @@ async function handleRenameStory(storyId) {
     if (newName === null) return;
     newName = newName.trim();
     if (!newName) {
-        showToast("⚠️ Tên truyện không được để trống!", "var(--btn-warning)");
+        showToast("Tên truyện không được để trống!", "var(--btn-warning)");
         return;
     }
     if (normKey(newName) === normKey(st.name) && newName === st.name) return;
     const dup = localStoriesCache.find(s => s.id !== st.id && normKey(s.name) === normKey(newName));
     if (dup) {
-        showToast(`⚠️ Đã có truyện tên "${newName}"!`, "var(--btn-warning)");
+        showToast(`Đã có truyện tên "${newName}"!`, "var(--btn-warning)");
         return;
     }
 
     if (isDriveOn() && st.driveFileId && typeof gdriveUpsertStoryChapters === 'function') {
-        showToast(`⏳ Đang đổi tên truyện thành "${newName}"...`, "var(--btn-info)");
+        showToast(`Đang đổi tên truyện thành "${newName}"...`, "var(--btn-info)");
         const r = await gdriveUpsertStoryChapters({ ...st, name: newName }, [], []);
         if (!r || !r.success) {
-            showToast("❌ Không thể đồng bộ lên Google Drive. Tên truyện vẫn được giữ nguyên.", "var(--btn-danger)");
+            showToast("Không thể đồng bộ lên Google Drive. Tên truyện vẫn được giữ nguyên.", "var(--btn-danger)");
             return;
         }
     }
@@ -738,35 +738,35 @@ async function handleRenameStory(storyId) {
     st.updatedAt = Date.now();
     persistStories();
     renderMyProjectsListUI();
-    showToast(`✏️ Đã đổi tên truyện thành "${newName}"`, "var(--btn-success)");
+    showToast(`Đã đổi tên truyện thành "${newName}"`, "var(--btn-success)");
 }
 
 async function handleDeleteStory(storyId) {
     const st = findStoryById(storyId);
     if (!st) return;
     const n = getStoryItems(st.id).filter(p => p.type !== PROJECT_TYPE_INFO).length;
-    if (!confirm(`⚠️ Bạn có chắc chắn muốn XÓA TRUYỆN "${st.name}" cùng ${n} chương của truyện?\n\n(Thao tác này xóa vĩnh viễn và không thể khôi phục).`)) return;
-    showToast(`⏳ Đang xóa truyện "${st.name}"...`, "var(--btn-info)");
+    if (!confirm(`Bạn có chắc chắn muốn XÓA TRUYỆN "${st.name}" cùng ${n} chương của truyện?\n\n(Thao tác này xóa vĩnh viễn và không thể khôi phục).`)) return;
+    showToast(`Đang xóa truyện "${st.name}"...`, "var(--btn-info)");
     const ok = await deleteStoryEverywhere(st);
     renderMyProjectsListUI();
     calculateStorageMetrics();
-    if (ok) showToast(`🗑️ Đã xóa truyện "${st.name}"!`, "var(--btn-danger)");
+    if (ok) showToast(`Đã xóa truyện "${st.name}"!`, "var(--btn-danger)");
 }
 
 async function handleRecoverStory(storyId) {
     const st = findStoryById(storyId);
     if (!st) return;
     if (!isDriveOn()) {
-        showToast("⚠️ Chưa kết nối Google Drive!", "var(--btn-warning)");
+        showToast("Chưa kết nối Google Drive!", "var(--btn-warning)");
         return;
     }
-    if (!confirm(`☁️ Tải các chương của truyện "${st.name}" từ Google Drive về máy (chương nào trên Drive mới hơn sẽ được cập nhật)?`)) return;
-    showToast("⏳ Đang kéo dữ liệu từ Google Drive...", "var(--btn-info)");
+    if (!confirm(`Tải các chương của truyện "${st.name}" từ Google Drive về máy (chương nào trên Drive mới hơn sẽ được cập nhật)?`)) return;
+    showToast("Đang kéo dữ liệu từ Google Drive...", "var(--btn-info)");
     const ok = st.driveFileId ? await mergeRemoteStoryChapters(st) : false;
     renderMyProjectsListUI();
     calculateStorageMetrics();
-    if (ok) showToast(`✅ Đã đồng bộ truyện "${st.name}" từ Drive!`, "var(--btn-success)");
-    else showToast("❌ Không tìm thấy file truyện trên Drive!", "var(--btn-danger)");
+    if (ok) showToast(`Đã đồng bộ truyện "${st.name}" từ Drive!`, "var(--btn-success)");
+    else showToast("Không tìm thấy file truyện trên Drive!", "var(--btn-danger)");
 }
 
 // =========================================================================
@@ -780,7 +780,7 @@ async function handleCreateEmptyChapter() {
     if (name === null) return;
     name = name.trim();
     if (!name) {
-        showToast("⚠️ Tên chương không được để trống!", "var(--btn-warning)");
+        showToast("Tên chương không được để trống!", "var(--btn-warning)");
         return;
     }
     const r = resolveNameInStory(st.id, name);
@@ -809,14 +809,14 @@ async function handleAddInfoProject() {
     const st = findStoryById(currentViewStoryId);
     if (!st) return;
     if (countInfoProjects(st.id) >= MAX_INFO_PER_STORY) {
-        showToast(`⚠️ Mỗi truyện chỉ có tối đa ${MAX_INFO_PER_STORY} mục Thông tin truyện!`, "var(--btn-warning)");
+        showToast(`Mỗi truyện chỉ có tối đa ${MAX_INFO_PER_STORY} mục Thông tin truyện!`, "var(--btn-warning)");
         return;
     }
     let name = prompt("Nhập tên cho mục Thông tin truyện:", resolveNameInStory(st.id, DEFAULT_INFO_NAME).name);
     if (name === null) return;
     name = name.trim();
     if (!name) {
-        showToast("⚠️ Tên không được để trống!", "var(--btn-warning)");
+        showToast("Tên không được để trống!", "var(--btn-warning)");
         return;
     }
     const r = resolveNameInStory(st.id, name);
@@ -879,21 +879,21 @@ async function saveProjectToCloudAndLocal(projObj) {
     }
 
     if (isDriveOn() && typeof gdriveUpsertStoryChapters === 'function') {
-        showToast(`⏳ Đang lưu "${projObj.name}" vào Google Drive...`, 'var(--btn-info)');
+        showToast(`Đang lưu "${projObj.name}" vào Google Drive...`, 'var(--btn-info)');
         try {
             const result = await pushChapterToDrive(projObj);
             if (result && result.success) {
                 renderMyProjectsListUI();
                 calculateStorageMetrics();
-                showToast(`💾 Đã lưu "${projObj.name}" lên Google Drive!`, 'var(--btn-success)');
+                showToast(`Đã lưu "${projObj.name}" lên Google Drive!`, 'var(--btn-success)');
                 return { success: true, project: summaryObj };
             }
         } catch (err) {
             console.error("[ProjectManager] Lỗi upload Drive:", err);
         }
-        showToast("⚠️ Đã lưu an toàn vào máy (Chưa đồng bộ được Drive)!", "var(--btn-warning)");
+        showToast("Đã lưu an toàn vào máy (Chưa đồng bộ được Drive)!", "var(--btn-warning)");
     } else {
-        showToast(`💾 Đã lưu "${projObj.name}" vào máy!`, 'var(--btn-success)');
+        showToast(`Đã lưu "${projObj.name}" vào máy!`, 'var(--btn-success)');
     }
 
     renderMyProjectsListUI();
@@ -953,13 +953,13 @@ function calculateStorageMetrics() {
                     <div class="pm-meter"><i data-gd-bar></i></div>
                     <div class="pm-sub" data-gd-usage>Google Drive</div>
                 </div>${stats}
-                <button id="btn-open-gdrive-auth" type="button" class="pm-drive-btn">🌿 Quản lý Drive</button>`;
+                <button id="btn-open-gdrive-auth" type="button" class="pm-drive-btn"><svg class=ic aria-hidden=true><use href=#i-leaf></use></svg> Quản lý Drive</button>`;
         } else {
             summaryEl.innerHTML = `<div class="pm-account">
                     <div class="pm-account-line"><span class="pm-dot"></span><strong>Đang lưu trên máy này</strong></div>
                     <div class="pm-sub">Kết nối Google Drive để đồng bộ và sao lưu</div>
                 </div>${stats}
-                <button id="btn-open-gdrive-auth" type="button" class="pm-drive-btn pm-primary">🌿 Kết nối Google Drive</button>`;
+                <button id="btn-open-gdrive-auth" type="button" class="pm-drive-btn pm-primary"><svg class=ic aria-hidden=true><use href=#i-leaf></use></svg> Kết nối Google Drive</button>`;
         }
         if (isDrive && typeof showDriveAccount === 'function') showDriveAccount();
     }
@@ -1047,7 +1047,7 @@ function toggleProjectDropdownMenu(buttonEl, projId) {
         recoverBtn.type = 'button';
         recoverBtn.className = 'proj-menu-item';
         recoverBtn.dataset.action = 'recover-drive';
-        recoverBtn.innerHTML = `<span class="proj-menu-icon">☁️</span> Phục hồi từ Drive`;
+        recoverBtn.innerHTML = `<span class="proj-menu-icon"><svg class=ic aria-hidden=true><use href=#i-cloud></use></svg></span> Phục hồi từ Drive`;
         menu.insertBefore(recoverBtn, menu.querySelector('.proj-menu-divider'));
     }
 
@@ -1097,7 +1097,7 @@ async function openProjectById(id) {
             if (typeof flushSave === 'function') flushSave();
         }
 
-        showToast("⏳ Đang tải dữ liệu dự án...", "var(--btn-info)");
+        showToast("Đang tải dữ liệu dự án...", "var(--btn-info)");
 
         // 2. Nạp nội dung từ máy
         let proj = getLocalProjectContent(id);
@@ -1118,7 +1118,7 @@ async function openProjectById(id) {
             let meta = proj && proj.metadata;
             if (typeof meta === 'string') { try { meta = JSON.parse(meta); } catch (e) {} }
             if (!meta) {
-                showToast("❌ Không đọc được dữ liệu Thông tin truyện!", "var(--btn-danger)");
+                showToast("Không đọc được dữ liệu Thông tin truyện!", "var(--btn-danger)");
                 return;
             }
             metadata = (typeof normalizeMetadata === 'function') ? normalizeMetadata(meta) : meta;
@@ -1192,7 +1192,7 @@ async function openProjectById(id) {
         renderTable();
         if (typeof flushSave === 'function') flushSave();
 
-        showToast(`📂 Đã mở "${correctTitle}" (${data.length} hàng) thành công!`, 'var(--btn-success)');
+        showToast(`Đã mở "${correctTitle}" (${data.length} hàng) thành công!`, 'var(--btn-success)');
         document.getElementById('modal-my-data')?.classList.remove('show');
     }
 }
@@ -1202,9 +1202,9 @@ async function handleRecoverFromDrive(projId) {
     const summary = localSavedProjectsCache.find(p => p.id === projId);
     if (!summary) return;
 
-    if (!confirm(`☁️ Bạn có muốn tải lại NGUYÊN BẢN dự án "${summary.name}" từ Google Drive về máy không?`)) return;
+    if (!confirm(`Bạn có muốn tải lại NGUYÊN BẢN dự án "${summary.name}" từ Google Drive về máy không?`)) return;
 
-    showToast(`⏳ Đang kéo dữ liệu từ Google Drive...`, "var(--btn-info)");
+    showToast(`Đang kéo dữ liệu từ Google Drive...`, "var(--btn-info)");
     let remoteProj = null;
     try {
         remoteProj = await fetchRemoteProjectContent(projId);
@@ -1222,9 +1222,9 @@ async function handleRecoverFromDrive(projId) {
             persistProjectSummaries();
         }
         renderMyProjectsListUI();
-        showToast(`✅ Đã phục hồi thành công từ Drive! Hãy bấm "Mở".`, "var(--btn-success)");
+        showToast(`Đã phục hồi thành công từ Drive! Hãy bấm "Mở".`, "var(--btn-success)");
     } else {
-        showToast(`❌ Không tìm thấy bản lưu có dữ liệu trên Drive!`, "var(--btn-danger)");
+        showToast(`Không tìm thấy bản lưu có dữ liệu trên Drive!`, "var(--btn-danger)");
     }
 }
 
@@ -1238,7 +1238,7 @@ async function handleRenameProject(projId) {
     newName = newName.trim();
 
     if (!newName) {
-        showToast("⚠️ Tên dự án không được để trống!", "var(--btn-warning)");
+        showToast("Tên dự án không được để trống!", "var(--btn-warning)");
         return;
     }
     if (newName === proj.name) return;
@@ -1253,7 +1253,7 @@ async function handleRenameProject(projId) {
     }
 
     const isInfo = proj.type === PROJECT_TYPE_INFO;
-    showToast(`⏳ Đang đổi tên dự án thành "${newName}"...`, "var(--btn-info)");
+    showToast(`Đang đổi tên dự án thành "${newName}"...`, "var(--btn-info)");
 
     let full = getLocalProjectContent(projId);
     if (!full && isDriveOn()) full = await fetchRemoteProjectContent(projId);
@@ -1266,7 +1266,7 @@ async function handleRenameProject(projId) {
     if (isDriveOn() && full) {
         const res = await pushChapterToDrive(full);
         if (!res || !res.success) {
-            showToast("❌ Không thể đồng bộ lên Google Drive. Tên dự án vẫn được giữ nguyên ở máy.", "var(--btn-danger)");
+            showToast("Không thể đồng bộ lên Google Drive. Tên dự án vẫn được giữ nguyên ở máy.", "var(--btn-danger)");
             return;
         }
     }
@@ -1278,7 +1278,7 @@ async function handleRenameProject(projId) {
     if (full) saveLocalProjectContent(projId, full);
 
     renderMyProjectsListUI();
-    showToast(`✏️ Đã đổi tên dự án thành công: "${newName}"`, "var(--btn-success)");
+    showToast(`Đã đổi tên dự án thành công: "${newName}"`, "var(--btn-success)");
 }
 
 // D. SAO CHÉP DỰ ÁN
@@ -1287,11 +1287,11 @@ async function handleDuplicateProject(projId) {
     if (!summary) return;
 
     if (summary.type === PROJECT_TYPE_INFO && countInfoProjects(summary.storyId) >= MAX_INFO_PER_STORY) {
-        showToast(`⚠️ Mỗi truyện chỉ có tối đa ${MAX_INFO_PER_STORY} mục Thông tin truyện!`, "var(--btn-warning)");
+        showToast(`Mỗi truyện chỉ có tối đa ${MAX_INFO_PER_STORY} mục Thông tin truyện!`, "var(--btn-warning)");
         return;
     }
 
-    showToast(`⏳ Đang tạo bản sao cho "${summary.name}"...`, "var(--btn-info)");
+    showToast(`Đang tạo bản sao cho "${summary.name}"...`, "var(--btn-info)");
 
     let fullData = getLocalProjectContent(projId);
     if (!fullData && isDriveOn()) fullData = await fetchRemoteProjectContent(projId);
@@ -1319,7 +1319,7 @@ async function handleDuplicateProject(projId) {
 
     const res = await saveProjectToCloudAndLocal(newProjObj);
     if (res && res.success) {
-        showToast(`📄 Đã tạo bản sao dự án: "${candidateName}"!`, "var(--btn-success)");
+        showToast(`Đã tạo bản sao dự án: "${candidateName}"!`, "var(--btn-success)");
     }
 }
 
@@ -1330,11 +1330,11 @@ async function handleReplaceProjectData(projId) {
     const isInfo = proj.type === PROJECT_TYPE_INFO;
 
     const confirmMsg = isInfo
-        ? `⚠️ Bạn sắp THAY THẾ mục Thông tin truyện "${proj.name}" bằng Thông tin truyện hiện tại trên màn hình.\n\nBạn có chắc chắn muốn thực hiện không?`
-        : `⚠️ Bạn sắp THAY THẾ DỮ LIỆU của dự án "${proj.name}".\n\n- Dữ liệu nguồn: Toàn bộ bảng dịch hiện tại trên màn hình.\n- Dữ liệu đích: Sẽ ghi đè thay thế toàn bộ nội dung của dự án "${proj.name}".\n\nBạn có chắc chắn muốn thực hiện không?`;
+        ? `Bạn sắp THAY THẾ mục Thông tin truyện "${proj.name}" bằng Thông tin truyện hiện tại trên màn hình.\n\nBạn có chắc chắn muốn thực hiện không?`
+        : `Bạn sắp THAY THẾ DỮ LIỆU của dự án "${proj.name}".\n\n- Dữ liệu nguồn: Toàn bộ bảng dịch hiện tại trên màn hình.\n- Dữ liệu đích: Sẽ ghi đè thay thế toàn bộ nội dung của dự án "${proj.name}".\n\nBạn có chắc chắn muốn thực hiện không?`;
     if (!confirm(confirmMsg)) return;
 
-    showToast(`⏳ Đang thay thế dữ liệu dự án "${proj.name}"...`, "var(--btn-info)");
+    showToast(`Đang thay thế dữ liệu dự án "${proj.name}"...`, "var(--btn-info)");
 
     if (typeof syncActiveCellToData === 'function') syncActiveCellToData();
     if (typeof forceSyncHistoryToCloud === 'function') await forceSyncHistoryToCloud();
@@ -1383,7 +1383,7 @@ async function handleReplaceProjectData(projId) {
 
     renderMyProjectsListUI();
     calculateStorageMetrics();
-    showToast(`🔄 Đã thay thế dữ liệu dự án "${proj.name}" thành công!`, "var(--btn-success)");
+    showToast(`Đã thay thế dữ liệu dự án "${proj.name}" thành công!`, "var(--btn-success)");
 }
 
 // F. XÓA DỰ ÁN
@@ -1392,17 +1392,17 @@ async function handleDeleteSingleProject(projId) {
     if (!proj) return;
 
     if (proj.type === PROJECT_TYPE_INFO && countInfoProjects(proj.storyId) <= 1) {
-        showToast("⚠️ Mỗi truyện phải giữ ít nhất 1 mục Thông tin truyện!", "var(--btn-warning)");
+        showToast("Mỗi truyện phải giữ ít nhất 1 mục Thông tin truyện!", "var(--btn-warning)");
         return;
     }
 
-    if (confirm(`⚠️ Bạn có chắc chắn muốn XÓA DỰ ÁN "${proj.name}"?\n\n(Thao tác này sẽ xóa vĩnh viễn và không thể khôi phục).`)) {
-        showToast(`⏳ Đang xóa dự án "${proj.name}"...`, "var(--btn-info)");
+    if (confirm(`Bạn có chắc chắn muốn XÓA DỰ ÁN "${proj.name}"?\n\n(Thao tác này sẽ xóa vĩnh viễn và không thể khôi phục).`)) {
+        showToast(`Đang xóa dự án "${proj.name}"...`, "var(--btn-info)");
         const ok = await deleteProjectFromCloudAndLocal(projId);
         if (ok) {
-            showToast(`🗑️ Đã xóa dự án "${proj.name}" thành công!`, "var(--btn-danger)");
+            showToast(`Đã xóa dự án "${proj.name}" thành công!`, "var(--btn-danger)");
         } else {
-            showToast("❌ Không thể xóa dự án trên Google Drive.", "var(--btn-danger)");
+            showToast("Không thể xóa dự án trên Google Drive.", "var(--btn-danger)");
         }
     }
 }
@@ -1424,7 +1424,7 @@ function toggleProjectBatchMode(forceState = null) {
             batchBtn.innerHTML = '✕ Đang chọn';
         } else {
             batchBtn.classList.remove('active');
-            batchBtn.innerHTML = '☑️ Chọn nhiều';
+            batchBtn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-list-checks></use></svg> Chọn nhiều';
         }
     }
 
@@ -1480,7 +1480,7 @@ async function executeProjectBatchDelete() {
     if (!inStoryList) {
         const selInfo = selected.filter(p => p.type === PROJECT_TYPE_INFO).length;
         if (countInfoProjects(currentViewStoryId) - selInfo < 1) {
-            showToast("⚠️ Mỗi truyện phải giữ ít nhất 1 mục Thông tin truyện!", "var(--btn-warning)");
+            showToast("Mỗi truyện phải giữ ít nhất 1 mục Thông tin truyện!", "var(--btn-warning)");
             return;
         }
     }
@@ -1492,10 +1492,10 @@ async function executeProjectBatchDelete() {
     }
 
     const label = inStoryList ? 'TRUYỆN (kèm toàn bộ chương)' : 'DỰ ÁN';
-    const confirmMsg = `⚠️ Bạn sắp XÓA ${count} ${label} sau:\n${listPreview}\n\nThao tác này không thể khôi phục! Bạn có chắc chắn muốn xóa?`;
+    const confirmMsg = `Bạn sắp XÓA ${count} ${label} sau:\n${listPreview}\n\nThao tác này không thể khôi phục! Bạn có chắc chắn muốn xóa?`;
     if (!confirm(confirmMsg)) return;
 
-    showToast(`⏳ Đang xóa ${count} mục...`, "var(--btn-info)");
+    showToast(`Đang xóa ${count} mục...`, "var(--btn-info)");
 
     let successCount = 0;
     let failCount = 0;
@@ -1516,9 +1516,9 @@ async function executeProjectBatchDelete() {
     toggleProjectBatchMode(false);
 
     if (failCount === 0) {
-        showToast(`🗑️ Đã xóa ${successCount} mục thành công!`, "var(--btn-danger)");
+        showToast(`Đã xóa ${successCount} mục thành công!`, "var(--btn-danger)");
     } else {
-        showToast(`⚠️ Đã xóa ${successCount}/${count} mục. ${failCount} mục chưa xóa được.`, "var(--btn-warning)");
+        showToast(`Đã xóa ${successCount}/${count} mục. ${failCount} mục chưa xóa được.`, "var(--btn-warning)");
     }
 }
 
@@ -1620,7 +1620,7 @@ function openMoveChaptersDialog(ids) {
         .filter(p => p.storyId === source.id)
         .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
     if (chapters.length === 0) {
-        showToast('⚠️ Chỉ chuyển được chương (không chuyển được mục Thông tin truyện).', 'var(--btn-warning)');
+        showToast('Chỉ chuyển được chương (không chuyển được mục Thông tin truyện).', 'var(--btn-warning)');
         return;
     }
     const infoSkipped = all.length - chapters.length;
@@ -1636,28 +1636,28 @@ function openMoveChaptersDialog(ids) {
 
     const targetOptions = targets.map(s => {
         const n = getStoryItems(s.id).filter(p => p.type !== PROJECT_TYPE_INFO).length;
-        return `<option value="${escapeHTML(s.id)}">📚 ${escapeHTML(s.name)} (${n} chương)</option>`;
+        return `<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)} (${n} chương)</option>`;
     }).join('');
     const fieldStyle = 'width:100%; padding:8px 10px; border:1px solid var(--border-color); border-radius:6px; background:var(--bg-color); color:var(--text-color); font-size:0.9rem; box-sizing:border-box;';
 
     overlay.innerHTML = `
         <div class="modal-content" style="max-width:480px; width:92%;">
-            <h3>📦 Chuyển ${chapters.length} chương sang truyện khác</h3>
+            <h3><svg class=ic aria-hidden=true><use href=#i-package></use></svg> Chuyển ${chapters.length} chương sang truyện khác</h3>
             <p class="modal-desc">Từ truyện: <strong>${escapeHTML(source.name)}</strong></p>
             <div style="max-height:150px; overflow:auto; border:1px solid var(--border-color); border-radius:6px; padding:6px 10px; margin-bottom:10px; font-size:0.85rem;">
-                ${chapters.map(c => `<div>📄 ${escapeHTML(c.name)}</div>`).join('')}
+                ${chapters.map(c => `<div><svg class=ic aria-hidden=true><use href=#i-file-text></use></svg> ${escapeHTML(c.name)}</div>`).join('')}
             </div>
-            ${infoSkipped > 0 ? `<p style="font-size:0.8rem; color:var(--btn-warning); margin:0 0 8px;">⚠️ ${infoSkipped} mục Thông tin truyện đã chọn sẽ được bỏ qua (chỉ chuyển chương).</p>` : ''}
+            ${infoSkipped > 0 ? `<p style="font-size:0.8rem; color:var(--btn-warning); margin:0 0 8px;"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg> ${infoSkipped} mục Thông tin truyện đã chọn sẽ được bỏ qua (chỉ chuyển chương).</p>` : ''}
             <label style="display:block; font-weight:600; margin-bottom:4px;">Chuyển đến truyện:</label>
             <select id="move-target-select" style="${fieldStyle}">
                 ${targetOptions}
-                <option value="__new__">➕ Tạo truyện mới...</option>
+                <option value="__new__">Tạo truyện mới...</option>
             </select>
             <input type="text" id="move-target-new-name" placeholder="Nhập tên truyện mới..." style="${fieldStyle} margin-top:8px; display:none;">
             <p style="font-size:0.78rem; opacity:0.75; margin:10px 0 0;">Chương trùng tên ở truyện đích sẽ tự đổi thành “Tên (1)”, “Tên (2)”...</p>
             <div class="modal-actions">
                 <button type="button" class="btn-file btn-sm" id="move-btn-cancel">Hủy</button>
-                <button type="button" class="btn-add btn-sm" id="move-btn-confirm">📦 Chuyển</button>
+                <button type="button" class="btn-add btn-sm" id="move-btn-confirm"><svg class=ic aria-hidden=true><use href=#i-package></use></svg> Chuyển</button>
             </div>
         </div>`;
     document.body.appendChild(overlay);
@@ -1681,7 +1681,7 @@ function openMoveChaptersDialog(ids) {
         if (sel.value === '__new__') {
             const name = newInput.value.trim();
             if (!name) {
-                showToast('⚠️ Tên truyện mới không được để trống!', 'var(--btn-warning)');
+                showToast('Tên truyện mới không được để trống!', 'var(--btn-warning)');
                 newInput.focus();
                 return;
             }
@@ -1691,7 +1691,7 @@ function openMoveChaptersDialog(ids) {
             target = findStoryById(sel.value);
         }
         if (!target || target.id === source.id) {
-            showToast('⚠️ Vui lòng chọn một truyện đích khác truyện hiện tại!', 'var(--btn-warning)');
+            showToast('Vui lòng chọn một truyện đích khác truyện hiện tại!', 'var(--btn-warning)');
             return;
         }
         closeMoveChaptersDialog();
@@ -1714,7 +1714,7 @@ async function executeMoveChapters(chapterIds, source, target, isNewStory) {
         .filter(p => p && p.type !== PROJECT_TYPE_INFO);
     if (!chapters.length || !source || !target || source.id === target.id) return;
 
-    showToast(`⏳ Đang chuyển ${chapters.length} chương sang \"${target.name}\"...`, 'var(--btn-info)');
+    showToast(`Đang chuyển ${chapters.length} chương sang \"${target.name}\"...`, 'var(--btn-info)');
 
     // Đảm bảo chương đang mở trên màn hình được lưu trước khi chuyển
     if (typeof syncActiveCellToData === 'function') { try { syncActiveCellToData(); } catch (e) {} }
@@ -1757,7 +1757,7 @@ async function executeMoveChapters(chapterIds, source, target, isNewStory) {
 
     if (moved.length === 0) {
         if (isNewStory) discardNewEmptyStory(target);
-        showToast('❌ Không đọc được nội dung chương nào để chuyển!', 'var(--btn-danger)');
+        showToast('Không đọc được nội dung chương nào để chuyển!', 'var(--btn-danger)');
         renderMyProjectsListUI();
         return;
     }
@@ -1769,7 +1769,7 @@ async function executeMoveChapters(chapterIds, source, target, isNewStory) {
         const up = await gdriveUpsertStoryChapters(target, moved.map(m => m.obj), []);
         if (!up || !up.success) {
             if (isNewStory) discardNewEmptyStory(target);
-            showToast('❌ Không ghi được vào Google Drive. Chưa có chương nào bị chuyển.', 'var(--btn-danger)');
+            showToast('Không ghi được vào Google Drive. Chưa có chương nào bị chuyển.', 'var(--btn-danger)');
             renderMyProjectsListUI();
             return;
         }
@@ -1781,7 +1781,7 @@ async function executeMoveChapters(chapterIds, source, target, isNewStory) {
             if (!rm || !rm.success) {
                 try { await gdriveUpsertStoryChapters(target, [], movedIds); } catch (e) {}
                 if (isNewStory) discardNewEmptyStory(target);
-                showToast('❌ Không cập nhật được truyện nguồn trên Drive. Đã hoàn tác, chưa có chương nào bị chuyển.', 'var(--btn-danger)');
+                showToast('Không cập nhật được truyện nguồn trên Drive. Đã hoàn tác, chưa có chương nào bị chuyển.', 'var(--btn-danger)');
                 renderMyProjectsListUI();
                 return;
             }
@@ -1820,7 +1820,7 @@ async function executeMoveChapters(chapterIds, source, target, isNewStory) {
     toggleProjectBatchMode(false);
     calculateStorageMetrics();
 
-    let msg = `📦 Đã chuyển ${moved.length} chương sang \"${target.name}\"`;
+    let msg = `Đã chuyển ${moved.length} chương sang \"${target.name}\"`;
     if (renamedCount) msg += ` (${renamedCount} chương được đổi tên do trùng)`;
     if (missing.length) msg += ` • ${missing.length} chương không đọc được nên chưa chuyển`;
     showToast(msg + '!', missing.length ? 'var(--btn-warning)' : 'var(--btn-success)');

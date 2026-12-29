@@ -377,7 +377,7 @@ function addFootnoteAtCursor() {
 
     if (!targetInfo || isNaN(targetInfo.rowIndex) || !data[targetInfo.rowIndex]) {
         if (typeof showToast === 'function') {
-            showToast('⚠️ Hãy đặt con trỏ hoặc chọn từ trong ô văn bản cần chú thích!', 'var(--btn-warning)');
+            showToast('Hãy đặt con trỏ hoặc chọn từ trong ô văn bản cần chú thích!', 'var(--btn-warning)');
         }
         return;
     }
@@ -487,7 +487,7 @@ function jumpToFootnoteMarker(targetTd, colName, fnId) {
     const marker = contentEl.querySelector(`sup.fn-marker[data-fn-id="${fnId}"]`);
     if (!marker) {
         if (typeof showToast === 'function') {
-            showToast('⚠️ Không tìm thấy ký hiệu chú thích tương ứng trong văn bản!', 'var(--btn-warning)');
+            showToast('Không tìm thấy ký hiệu chú thích tương ứng trong văn bản!', 'var(--btn-warning)');
         }
         return;
     }
@@ -515,7 +515,7 @@ function deleteFootnoteById(targetTd, rowIndex, colName, fnId) {
     const fn = data[rowIndex].footnotes.find(f => f.id === fnId);
     const numLabel = fn ? `[${toUnicodeSuperscript(fn.num)}]` : '';
 
-    if (!confirm(`🗑️ Xóa chú thích ${numLabel} và ký hiệu tương ứng trong văn bản?`)) return;
+    if (!confirm(`Xóa chú thích ${numLabel} và ký hiệu tương ứng trong văn bản?`)) return;
 
     saveEditorUndoState();
 
@@ -531,7 +531,7 @@ function deleteFootnoteById(targetTd, rowIndex, colName, fnId) {
     renderCellFootnotes(targetTd, rowIndex, colName);
     debounceSave();
     if (typeof showToast === 'function') {
-        showToast(`🗑️ Đã xóa chú thích ${numLabel}!`, 'var(--btn-info)');
+        showToast(`Đã xóa chú thích ${numLabel}!`, 'var(--btn-info)');
     }
 }
 
@@ -559,10 +559,10 @@ function generateRowHTML(rowObj, rowIndex, isMobile) {
     if (isMobile) {
         html += `<td class="mobile-row-meta" contenteditable="false">
                     <div class="mobile-row-bar">
-                        <span class="mobile-row-number">📖 Dòng ${rowIndex + 1}</span>
+                        <span class="mobile-row-number"><svg class=ic aria-hidden=true><use href=#i-book-open></use></svg> Dòng ${rowIndex + 1}</span>
                         <div class="mobile-row-actions">
-                            <button type="button" class="btn-m-row-add" title="Thêm dòng mới bên dưới">➕ Dòng</button>
-                            <button type="button" class="btn-m-row-del" title="Xóa dòng này">🗑️ Xóa</button>
+                            <button type="button" class="btn-m-row-add" title="Thêm dòng mới bên dưới"><svg class=ic aria-hidden=true><use href=#i-plus></use></svg> Dòng</button>
+                            <button type="button" class="btn-m-row-del" title="Xóa dòng này"><svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg> Xóa</button>
                         </div>
                     </div>
                  </td>`;
@@ -588,7 +588,7 @@ function generateRowHTML(rowObj, rowIndex, isMobile) {
                 <div class="cell-header" contenteditable="false" style="user-select: none; -webkit-user-select: none;">
                     <span class="cell-label ${meta.badgeClass}">${meta.label}</span>
                     <div class="cell-header-actions">
-                        <button type="button" class="btn-cell-copy" title="Sao chép khối này">📋</button>
+                        <button type="button" class="btn-cell-copy" title="Sao chép khối này"><svg class=ic aria-hidden=true><use href=#i-copy></use></svg></button>
                         <button type="button" class="btn-cell-collapse" title="Thu gọn / Mở rộng">${isColCollapsed ? '▶' : '▼'}</button>
                     </div>
                 </div>`;
@@ -678,13 +678,13 @@ function appendRowToDOM(rowObj, index) {
 function setMobileViewMode(mode) {
     if (mode === 'edit-only') {
         mobileColCollapsed = { raw: true, pinyin: true, qt: true, translation: false, edit: true, meaning: true };
-        if (typeof showToast === 'function') showToast('👁️ Chế độ: Chỉ xem Bản edit', 'var(--btn-info)');
+        if (typeof showToast === 'function') showToast('Chế độ: Chỉ xem Bản edit', 'var(--btn-info)');
     } else if (mode === 'expand-all') {
         mobileColCollapsed = { raw: false, pinyin: false, qt: false, translation: false, edit: false, meaning: false };
-        if (typeof showToast === 'function') showToast('🔽 Đã mở rộng toàn bộ các khối', 'var(--btn-success)');
+        if (typeof showToast === 'function') showToast('Đã mở rộng toàn bộ các khối', 'var(--btn-success)');
     } else if (mode === 'collapse-all') {
         mobileColCollapsed = { raw: true, pinyin: true, qt: true, translation: true, edit: true, meaning: true };
-        if (typeof showToast === 'function') showToast('🔼 Đã thu gọn toàn bộ các khối', 'var(--btn-secondary)');
+        if (typeof showToast === 'function') showToast('Đã thu gọn toàn bộ các khối', 'var(--btn-secondary)');
     }
     localStorage.setItem('mobile_col_collapsed', JSON.stringify(mobileColCollapsed));
     renderTable();
@@ -740,7 +740,7 @@ function editorUndo() {
     renderTable();
     debounceSave();
     if (typeof updateUndoRedoButtonsState === 'function') updateUndoRedoButtonsState();
-    showToast('↩️ Đã hoàn tác dịch thuật (Undo)', 'var(--btn-info)');
+    showToast('Đã hoàn tác dịch thuật (Undo)', 'var(--btn-info)');
 }
 
 function editorRedo() {
@@ -754,7 +754,7 @@ function editorRedo() {
     renderTable();
     debounceSave();
     if (typeof updateUndoRedoButtonsState === 'function') updateUndoRedoButtonsState();
-    showToast('🔁 Đã làm lại dịch thuật (Redo)', 'var(--btn-info)');
+    showToast('Đã làm lại dịch thuật (Redo)', 'var(--btn-info)');
 }
 
 function addEditorHistoryEntry() {
@@ -871,12 +871,12 @@ function executeBatchDelete() {
             }
             if (selectedBatchCols.has('raw')) rowTokensMap[rIdx] = [];
         });
-        showToast(`🗑️ Đã xóa nội dung ${rowCount * colCount} ô!`, 'var(--btn-success)');
+        showToast(`Đã xóa nội dung ${rowCount * colCount} ô!`, 'var(--btn-success)');
     } else if (rowCount > 0 && colCount === 0) {
         const sortedRowIndices = Array.from(selectedBatchRows).sort((a, b) => b - a);
         sortedRowIndices.forEach(rIdx => data.splice(rIdx, 1));
         if (data.length === 0) data = [createEmptyRow()];
-        showToast(`🗑️ Đã xóa ${rowCount} hàng!`, 'var(--btn-success)');
+        showToast(`Đã xóa ${rowCount} hàng!`, 'var(--btn-success)');
     } else if (rowCount === 0 && colCount > 0) {
         data.forEach((row, rIdx) => {
             selectedBatchCols.forEach(c => {
@@ -887,7 +887,7 @@ function executeBatchDelete() {
             });
             if (selectedBatchCols.has('raw')) rowTokensMap[rIdx] = [];
         });
-        showToast(`🗑️ Đã xóa sạch ${colCount} cột!`, 'var(--btn-success)');
+        showToast(`Đã xóa sạch ${colCount} cột!`, 'var(--btn-success)');
     }
 
     deselectAllBatch();
@@ -1086,7 +1086,7 @@ function initEditorEvents() {
                     }
                 }
             }
-            renderTable(); debounceSave(); showToast(`📋 Đã chia và dán ${paragraphs.length} đoạn!`, 'var(--btn-success)');
+            renderTable(); debounceSave(); showToast(`Đã chia và dán ${paragraphs.length} đoạn!`, 'var(--btn-success)');
             return;
         }
 
@@ -1124,7 +1124,7 @@ function initEditorEvents() {
                     }
                 }
             }
-            renderTable(); debounceSave(); showToast(`📋 Đã dán ${tableMatrix.length} hàng khớp bảng!`, 'var(--btn-success)');
+            renderTable(); debounceSave(); showToast(`Đã dán ${tableMatrix.length} hàng khớp bảng!`, 'var(--btn-success)');
             return;
         }
 
@@ -1279,9 +1279,9 @@ function initEditorEvents() {
             if (!isNaN(rIdx) && rIdx >= 0 && colName && data[rIdx]) {
                 const extracted = extractCellCopyPayload(data[rIdx], colName);
                 if (extracted.plain !== '') {
-                    copyAdvancedToClipboardV2([extracted.plain], [extracted.html], `📋 Đã copy nội dung!`);
+                    copyAdvancedToClipboardV2([extracted.plain], [extracted.html], `Đã copy nội dung!`);
                 } else {
-                    if (typeof showToast === 'function') showToast(`⚠️ Ô này đang trống!`, 'var(--btn-warning)');
+                    if (typeof showToast === 'function') showToast(`Ô này đang trống!`, 'var(--btn-warning)');
                 }
             }
             return;
@@ -1370,7 +1370,7 @@ function initEditorEvents() {
 
     document.getElementById('btn-reset')?.addEventListener('click', (e) => {
         e.preventDefault();
-        if (confirm("⚠️ Xóa TOÀN BỘ dữ liệu trên bảng? Bản hiện tại sẽ được lưu vào Lịch sử trước khi xóa.")) {
+        if (confirm("Xóa TOÀN BỘ dữ liệu trên bảng? Bản hiện tại sẽ được lưu vào Lịch sử trước khi xóa.")) {
             flushSave();
             if (typeof pushToCloudHistory === 'function') pushToCloudHistory('editor', data);
 
@@ -1386,7 +1386,7 @@ function initEditorEvents() {
 
             renderTable(); 
             flushSave();
-            showToast('🔄 Đã làm mới toàn bộ bảng!', 'var(--btn-warning)');
+            showToast('Đã làm mới toàn bộ bảng!', 'var(--btn-warning)');
         }
     });
 
@@ -1442,7 +1442,7 @@ function initEditorEvents() {
         let safeTitle = (typeof chapterTitle !== 'undefined' && chapterTitle) ? chapterTitle.trim().replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_') : "chuong_truyen";
         dlAnchor.setAttribute("download", `${safeTitle}.json`);
         dlAnchor.click();
-        showToast(`💾 Đã xuất file "${safeTitle}.json" đầy đủ!`, 'var(--btn-success)');
+        showToast(`Đã xuất file "${safeTitle}.json" đầy đủ!`, 'var(--btn-success)');
     });
 
     // IMPORT JSON ĐA ĐỊNH DẠNG (BẢO TOÀN DỮ LIỆU CŨ VÀ CHÚ THÍCH)
@@ -1468,7 +1468,7 @@ function initEditorEvents() {
                 }
 
                 if (!rawList || rawList.length === 0) {
-                    alert("⚠️ File JSON không chứa dữ liệu hàng hợp lệ!");
+                    alert("File JSON không chứa dữ liệu hàng hợp lệ!");
                     return;
                 }
 
@@ -1505,7 +1505,7 @@ function initEditorEvents() {
 
                 renderTable();
                 flushSave();
-                showToast(`📂 Nạp file thành công (${data.length} hàng)!`, 'var(--btn-success)');
+                showToast(`Nạp file thành công (${data.length} hàng)!`, 'var(--btn-success)');
             } catch (err) { alert("Lỗi đọc file: " + err); }
         };
         reader.readAsText(file);
@@ -1535,13 +1535,13 @@ function initEditorEvents() {
             });
 
             if (plainBlocks.length === 0) {
-                if (typeof showToast === 'function') showToast(`⚠️ Cột ${colKey.toUpperCase()} đang trống!`, 'var(--btn-warning)');
+                if (typeof showToast === 'function') showToast(`Cột ${colKey.toUpperCase()} đang trống!`, 'var(--btn-warning)');
                 return;
             }
 
             const msg = copiedFootnotesCount > 0
-                ? `✅ Đã copy cột ${colKey.toUpperCase()} (kèm ${copiedFootnotesCount} chú thích)!`
-                : `✅ Đã copy cột ${colKey.toUpperCase()}!`;
+                ? `Đã copy cột ${colKey.toUpperCase()} (kèm ${copiedFootnotesCount} chú thích)!`
+                : `Đã copy cột ${colKey.toUpperCase()}!`;
             await copyAdvancedToClipboardV2(plainBlocks, htmlBlocks, msg);
         });
     });
@@ -1563,7 +1563,7 @@ function insertRowAt(index) {
     data.splice(index, 0, createEmptyRow());
     renderTable();
     debounceSave();
-    if (typeof showToast === 'function') showToast(`➕ Đã thêm Dòng ${index + 1}`, 'var(--btn-primary)');
+    if (typeof showToast === 'function') showToast(`Đã thêm Dòng ${index + 1}`, 'var(--btn-primary)');
 }
 
 function deleteSingleRow(index) {
@@ -1572,7 +1572,7 @@ function deleteSingleRow(index) {
     if (data.length === 0) data = [createEmptyRow()];
     renderTable();
     debounceSave();
-    if (typeof showToast === 'function') showToast('🗑️ Đã xóa dòng!', 'var(--btn-danger)');
+    if (typeof showToast === 'function') showToast('Đã xóa dòng!', 'var(--btn-danger)');
 }
 
 // Chuyển đổi các khối <div> / <p> nội bộ thành <br> để đặt gọn bên trong thẻ <p> hoặc <i> chuẩn HTML
@@ -1762,7 +1762,7 @@ function fallbackCopyText(text) {
     ta.select();
     try {
         document.execCommand('copy');
-        if (typeof showToast === 'function') showToast(`📋 Đã copy (Plain Text)!`, 'var(--btn-success)');
+        if (typeof showToast === 'function') showToast(`Đã copy (Plain Text)!`, 'var(--btn-success)');
     } catch (e) {
         alert("Trình duyệt chặn sao chép tự động!");
     }

@@ -273,7 +273,7 @@
         isCollapsed = collapse;
         dictPanelEl.classList.toggle('collapsed', isCollapsed);
         const cBtn = dictPanelEl.querySelector('#btn-dict-collapse');
-        if (cBtn) cBtn.textContent = isCollapsed ? '➕' : '➖';
+        if (cBtn) cBtn.innerHTML = isCollapsed ? '<svg class=ic aria-hidden=true><use href=#i-plus></use></svg>' : '<svg class=ic aria-hidden=true><use href=#i-minus></use></svg>';
         localStorage.setItem('dict_lookup_collapsed', String(isCollapsed));
     }
 
@@ -431,7 +431,7 @@
         if (!currentQuery) {
             resultsContainerEl.innerHTML = `
                 <div style="text-align: center; color: var(--text-muted, #64748b); padding: 30px 10px; font-size: 13px;">
-                    <span>👆</span> Bôi đen từ ở cột Raw / Bản QT để tra cứu tức thì,<br>hoặc nhập từ khóa vào ô trên.
+                    <span><svg class=ic aria-hidden=true><use href=#i-mouse-pointer-click></use></svg></span> Bôi đen từ ở cột Raw / Bản QT để tra cứu tức thì,<br>hoặc nhập từ khóa vào ô trên.
                 </div>
             `;
             const summaryEl = dictPanelEl.querySelector('#dict-word-summary');
@@ -458,15 +458,15 @@
         if (entries.length === 0) {
             resultsContainerEl.innerHTML = `
                 <div style="text-align: center; color: var(--text-muted, #64748b); padding: 25px 10px; font-size: 13px;">
-                    <div>❌ Không tìm thấy mục từ "<b>${escapeHtml(currentQuery)}</b>"</div>
-                    <div style="margin-top: 8px; font-size: 11px;">Bạn có thể bôi đen và nhấn <b>➕ Thêm từ</b> để thêm vào từ điển.</div>
+                    <div><svg class=ic aria-hidden=true><use href=#i-x></use></svg> Không tìm thấy mục từ "<b>${escapeHtml(currentQuery)}</b>"</div>
+                    <div style="margin-top: 8px; font-size: 11px;">Bạn có thể bôi đen và nhấn <b><svg class=ic aria-hidden=true><use href=#i-plus></use></svg> Thêm từ</b> để thêm vào từ điển.</div>
                 </div>
             `;
             return;
         }
 
         if (entries[0].type === 'empty') {
-            resultsContainerEl.innerHTML = `<div style="color: #b45309; padding: 15px; font-size: 12px;">⚠️ ${entries[0].message}</div>`;
+            resultsContainerEl.innerHTML = `<div style="color: #b45309; padding: 15px; font-size: 12px;"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg> ${entries[0].message}</div>`;
             return;
         }
 
@@ -477,11 +477,11 @@
                 <div class="dict-entry-card ${entry.isPriority ? 'is-priority' : ''}">
                     <div class="dict-entry-header">
                         <span class="dict-entry-badge">
-                            <span>${entry.isPriority ? '⭐' : '📖'}</span>
+                            <span>${entry.isPriority ? '<svg class=ic aria-hidden=true><use href=#i-star></use></svg>' : '<svg class=ic aria-hidden=true><use href=#i-book-open></use></svg>'}</span>
                             <span>${escapeHtml(entry.fileName)}</span>
                             ${entry.keyword !== currentQuery ? `<span style="opacity:0.8;">(${escapeHtml(entry.keyword)})</span>` : ''}
                         </span>
-                        <button type="button" class="btn-copy-card-val" title="Sao chép toàn bộ mục nghĩa này" data-val="${escapeHtml(formattedVal)}">📋</button>
+                        <button type="button" class="btn-copy-card-val" title="Sao chép toàn bộ mục nghĩa này" data-val="${escapeHtml(formattedVal)}"><svg class=ic aria-hidden=true><use href=#i-copy></use></svg></button>
                     </div>
                     <div class="dict-entry-content">${escapeHtml(formattedVal)}</div>
                 </div>
@@ -498,7 +498,7 @@
                 if (valToCopy && navigator.clipboard) {
                     navigator.clipboard.writeText(valToCopy);
                     if (typeof showToast === 'function') {
-                        showToast(`📋 Đã copy toàn bộ nghĩa!`, 'var(--btn-success)');
+                        showToast(`Đã copy toàn bộ nghĩa!`, 'var(--btn-success)');
                     }
                 }
             });
@@ -516,19 +516,19 @@
         dictPanelEl.innerHTML = `
             <div class="dict-lookup-header" title="Nhấn để mở rộng khung tra từ điển">
                 <h4 class="dict-lookup-title">
-                    <span>📖</span> Tra từ điển
+                    <span><svg class=ic aria-hidden=true><use href=#i-book-open></use></svg></span> Tra từ điển
                 </h4>
                 <div class="dict-header-actions">
-                    <button type="button" class="btn-dict-ctrl ${isPinned ? 'active' : ''}" id="btn-dict-pin" title="${isPinned ? 'Bỏ ghim' : 'Ghim vị trí (Khung sẽ luôn mở)'}">📌</button>
-                    <button type="button" class="btn-dict-ctrl" id="btn-dict-collapse" title="${isCollapsed ? 'Mở rộng' : 'Thu gọn'}">${isCollapsed ? '➕' : '➖'}</button>
+                    <button type="button" class="btn-dict-ctrl ${isPinned ? 'active' : ''}" id="btn-dict-pin" title="${isPinned ? 'Bỏ ghim' : 'Ghim vị trí (Khung sẽ luôn mở)'}"><svg class=ic aria-hidden=true><use href=#i-pin></use></svg></button>
+                    <button type="button" class="btn-dict-ctrl" id="btn-dict-collapse" title="${isCollapsed ? 'Mở rộng' : 'Thu gọn'}">${isCollapsed ? '<svg class=ic aria-hidden=true><use href=#i-plus></use></svg>' : '<svg class=ic aria-hidden=true><use href=#i-minus></use></svg>'}</button>
                     <button type="button" class="btn-dict-ctrl" id="btn-dict-close" title="Ẩn khung">&times;</button>
                 </div>
             </div>
             <div class="dict-lookup-body">
                 <div class="dict-input-wrap">
-                    <span style="font-size: 13px; color: gray;">🔍</span>
+                    <span style="font-size: 13px; color: gray;"><svg class=ic aria-hidden=true><use href=#i-search></use></svg></span>
                     <input type="text" id="dict-query-input" class="dict-search-input" placeholder="Nhập chữ Hán hoặc nghĩa Việt..." autocomplete="off">
-                    <button type="button" class="btn-dict-action" id="btn-dict-copy-word" title="Sao chép từ khóa">📋</button>
+                    <button type="button" class="btn-dict-action" id="btn-dict-copy-word" title="Sao chép từ khóa"><svg class=ic aria-hidden=true><use href=#i-copy></use></svg></button>
                     <button type="button" class="btn-dict-action" id="btn-dict-clear" title="Xóa từ khóa">&times;</button>
                 </div>
                 <div class="dict-word-summary" id="dict-word-summary" style="display: none;">
@@ -567,7 +567,7 @@
         dictPanelEl.querySelector('#btn-dict-copy-word').addEventListener('click', () => {
             if (currentQuery && navigator.clipboard) {
                 navigator.clipboard.writeText(currentQuery);
-                if (typeof showToast === 'function') showToast(`📋 Đã copy từ khóa: "${currentQuery}"`, 'var(--btn-info)');
+                if (typeof showToast === 'function') showToast(`Đã copy từ khóa: "${currentQuery}"`, 'var(--btn-info)');
             }
         });
 
@@ -685,9 +685,10 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.id = 'btn-toggle-dict-panel';
-        btn.className = 'btn-tool btn-dict-toggle-trigger';
-        btn.innerHTML = '📖 Tra từ điển';
-        btn.title = 'Bật / Tắt khung tra từ điển nhanh';
+        btn.className = 'tb btn-dict-toggle-trigger';
+        btn.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-book-open"></use></svg><span class="tb-label">Từ điển</span>';
+        btn.dataset.tip = 'Bật / tắt khung tra từ điển';
+        btn.setAttribute('aria-label', 'Tra từ điển');
 
         btn.addEventListener('click', () => {
             if (!dictPanelEl) createDictLookupPanel();

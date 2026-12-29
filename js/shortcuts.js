@@ -54,9 +54,9 @@
         if (shortcuts.length === 0) {
             listBody.innerHTML = `
                 <div class="shortcut-empty-compact">
-                    <span class="empty-icon">🌱✨</span>
+                    <span class="empty-icon"></span>
                     <div class="empty-title">Chưa có phím tắt nào cả~</div>
-                    <div class="empty-hint">Thêm các cặp từ thường dùng như <code>dc</code> ➔ <code>được</code> để gõ truyện siêu tốc nhé!</div>
+                    <div class="empty-hint">Thêm các cặp từ thường dùng như <code>dc</code> → <code>được</code> để gõ truyện siêu tốc nhé!</div>
                 </div>
             `;
             listBody.classList.add('is-empty');
@@ -67,7 +67,7 @@
         if (filtered.length === 0 && q) {
             listBody.innerHTML = `
                 <div class="shortcut-empty-compact">
-                    <span class="empty-icon">🔍</span>
+                    <span class="empty-icon"><svg class=ic aria-hidden=true><use href=#i-search></use></svg></span>
                     <div class="empty-title">Không tìm thấy viết tắt phù hợp</div>
                     <div class="empty-hint">Không có mục nào chứa từ khóa "<b>${escapeHtml(q)}</b>"</div>
                 </div>
@@ -81,13 +81,13 @@
             <div class="shortcut-item-row" data-id="${s.id}">
                 <div class="shortcut-item-main">
                     <span class="shortcut-pill">${escapeHtml(s.shortcut)}</span>
-                    <span class="shortcut-arrow">➔</span>
+                    <span class="shortcut-arrow">→</span>
                     <span class="shortcut-replacement" title="${escapeHtml(s.replacement)}">${escapeHtml(s.replacement)}</span>
                 </div>
                 <div class="shortcut-item-actions">
-                    <button type="button" class="btn-action-icon" title="Sao chép nội dung" onclick="window.copyShortcutText('${s.id}')">📋</button>
-                    <button type="button" class="btn-action-icon" title="Sửa viết tắt" onclick="window.editShortcutItem('${s.id}')">✏️</button>
-                    <button type="button" class="btn-action-icon danger" title="Xóa viết tắt" onclick="window.deleteShortcutItem('${s.id}')">🗑️</button>
+                    <button type="button" class="btn-action-icon" title="Sao chép nội dung" onclick="window.copyShortcutText('${s.id}')"><svg class=ic aria-hidden=true><use href=#i-copy></use></svg></button>
+                    <button type="button" class="btn-action-icon" title="Sửa viết tắt" onclick="window.editShortcutItem('${s.id}')"><svg class=ic aria-hidden=true><use href=#i-pencil></use></svg></button>
+                    <button type="button" class="btn-action-icon danger" title="Xóa viết tắt" onclick="window.deleteShortcutItem('${s.id}')"><svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg></button>
                 </div>
             </div>
         `).join('');
@@ -107,7 +107,7 @@
             keyInput.value = item.shortcut;
             valInput.value = item.replacement;
             editingId = id;
-            btnAdd.textContent = '💾 Cập nhật';
+            btnAdd.textContent = 'Cập nhật';
             btnAdd.classList.add('btn-primary');
             if (btnCancel) btnCancel.style.display = 'inline-flex';
             keyInput.focus();
@@ -123,14 +123,14 @@
         saveLocalShortcuts();
         if (editingId === id) resetForm();
         renderShortcutList(document.getElementById('shortcut-search-input')?.value || '');
-        if (typeof showToast === 'function') showToast(`🗑️ Đã xóa phím tắt "${item.shortcut}"`, 'var(--btn-info)');
+        if (typeof showToast === 'function') showToast(`Đã xóa phím tắt "${item.shortcut}"`, 'var(--btn-info)');
     };
 
     window.copyShortcutText = function (id) {
         const item = shortcuts.find(s => s.id === id);
         if (item && item.replacement && navigator.clipboard) {
             navigator.clipboard.writeText(item.replacement);
-            if (typeof showToast === 'function') showToast(`📋 Đã copy: "${item.replacement}"`, 'var(--btn-success)');
+            if (typeof showToast === 'function') showToast(`Đã copy: "${item.replacement}"`, 'var(--btn-success)');
         }
     };
 
@@ -144,7 +144,7 @@
         if (keyInput) keyInput.value = '';
         if (valInput) valInput.value = '';
         if (btnAdd) {
-            btnAdd.textContent = '➕ Thêm';
+            btnAdd.textContent = 'Thêm';
             btnAdd.classList.remove('btn-primary');
         }
         if (btnCancel) btnCancel.style.display = 'none';
@@ -171,7 +171,7 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        if (typeof showToast === 'function') showToast(`💾 Đã xuất file VietTat.json thành công!`, 'var(--btn-success)');
+        if (typeof showToast === 'function') showToast(`Đã xuất file VietTat.json thành công!`, 'var(--btn-success)');
     }
 
     function importShortcutsJSON(file) {
@@ -208,10 +208,10 @@
 
                 saveLocalShortcuts();
                 renderShortcutList();
-                if (typeof showToast === 'function') showToast(`📂 Đã nạp thành công ${updatedCount} viết tắt!`, 'var(--btn-success)');
+                if (typeof showToast === 'function') showToast(`Đã nạp thành công ${updatedCount} viết tắt!`, 'var(--btn-success)');
             } catch (err) {
                 console.error(err);
-                if (typeof showToast === 'function') showToast('❌ File JSON không đúng định dạng viết tắt!', 'var(--btn-danger)');
+                if (typeof showToast === 'function') showToast('File JSON không đúng định dạng viết tắt!', 'var(--btn-danger)');
             }
         };
         reader.readAsText(file);
@@ -221,12 +221,12 @@
     async function syncShortcutsWithDrive() {
         const statusEl = document.getElementById('shortcut-sync-status');
         if (typeof isGDriveConnected !== 'function' || !isGDriveConnected()) {
-            if (statusEl) statusEl.innerHTML = `<span class="status-error">⚠️ Chưa kết nối Google Drive.</span>`;
+            if (statusEl) statusEl.innerHTML = `<span class="status-error"><svg class=ic aria-hidden=true><use href=#i-triangle-alert></use></svg> Chưa kết nối Google Drive.</span>`;
             if (typeof showToast === 'function') showToast("Vui lòng kết nối Google Drive ở Trang chủ trước!", 'var(--btn-warning)');
             return;
         }
 
-        if (statusEl) statusEl.innerHTML = `<span class="status-syncing">Đang đồng bộ VietTat.json... ⏳</span>`;
+        if (statusEl) statusEl.innerHTML = `<span class="status-syncing">Đang đồng bộ VietTat.json... </span>`;
 
         try {
             // A. Đọc file VietTat.json từ Drive về trước để gộp 2 chiều (tránh mất dữ liệu)
@@ -263,11 +263,11 @@
             }
 
             const now = new Date().toLocaleTimeString('vi-VN');
-            if (statusEl) statusEl.innerHTML = `<span class="status-success">✓ Đã đồng bộ VietTat.json (${now})</span>`;
-            if (typeof showToast === 'function') showToast(`☁️ Đã đồng bộ ${shortcuts.length} viết tắt lên VietTat.json!`, 'var(--btn-success)');
+            if (statusEl) statusEl.innerHTML = `<span class="status-success">Đã đồng bộ VietTat.json (${now})</span>`;
+            if (typeof showToast === 'function') showToast(`Đã đồng bộ ${shortcuts.length} viết tắt lên VietTat.json!`, 'var(--btn-success)');
         } catch (error) {
             console.error("Lỗi đồng bộ viết tắt:", error);
-            if (statusEl) statusEl.innerHTML = `<span class="status-error">❌ Lỗi đồng bộ Google Drive.</span>`;
+            if (statusEl) statusEl.innerHTML = `<span class="status-error"><svg class=ic aria-hidden=true><use href=#i-x></use></svg> Lỗi đồng bộ Google Drive.</span>`;
             if (typeof showToast === 'function') showToast("Lỗi đồng bộ Google Drive!", 'var(--btn-danger)');
         }
     }
@@ -283,7 +283,7 @@
             return;
         }
 
-        if (statusEl) statusEl.innerHTML = `<span class="status-syncing">Đang tải từ VietTat.json... ⏳</span>`;
+        if (statusEl) statusEl.innerHTML = `<span class="status-syncing">Đang tải từ VietTat.json... </span>`;
 
         try {
             const loadRes = await gdriveLoadShortcuts();
@@ -303,11 +303,11 @@
             resetForm();
 
             const now = new Date().toLocaleTimeString('vi-VN');
-            if (statusEl) statusEl.innerHTML = `<span class="status-success">✓ Đã khôi phục ${shortcuts.length} viết tắt (${now})</span>`;
-            if (typeof showToast === 'function') showToast(`📥 Đã khôi phục ${shortcuts.length} viết tắt từ VietTat.json!`, 'var(--btn-success)');
+            if (statusEl) statusEl.innerHTML = `<span class="status-success">Đã khôi phục ${shortcuts.length} viết tắt (${now})</span>`;
+            if (typeof showToast === 'function') showToast(`Đã khôi phục ${shortcuts.length} viết tắt từ VietTat.json!`, 'var(--btn-success)');
         } catch (error) {
             console.error("Lỗi tải viết tắt từ Drive:", error);
-            if (statusEl) statusEl.innerHTML = `<span class="status-error">❌ Lỗi tải dữ liệu từ Google Drive.</span>`;
+            if (statusEl) statusEl.innerHTML = `<span class="status-error"><svg class=ic aria-hidden=true><use href=#i-x></use></svg> Lỗi tải dữ liệu từ Google Drive.</span>`;
             if (typeof showToast === 'function') showToast("Lỗi khi tải từ Google Drive!", 'var(--btn-danger)');
         }
     }
@@ -416,7 +416,7 @@
                             item.replacement = val;
                             item.updatedAt = Date.now();
                         }
-                        if (typeof showToast === 'function') showToast(`✓ Đã cập nhật viết tắt "${key}"`, 'var(--btn-success)');
+                        if (typeof showToast === 'function') showToast(`Đã cập nhật viết tắt "${key}"`, 'var(--btn-success)');
                     } else {
                         const existingIdx = shortcuts.findIndex(s => s.shortcut.toLowerCase() === key.toLowerCase());
                         if (existingIdx >= 0) {
@@ -431,7 +431,7 @@
                                 updatedAt: Date.now()
                             });
                         }
-                        if (typeof showToast === 'function') showToast(`✓ Đã thêm viết tắt "${key}"`, 'var(--btn-success)');
+                        if (typeof showToast === 'function') showToast(`Đã thêm viết tắt "${key}"`, 'var(--btn-success)');
                     }
 
                     saveLocalShortcuts();
@@ -459,7 +459,7 @@
                     isAutoReplaceEnabled = e.target.checked;
                     localStorage.setItem(ENABLED_KEY, String(isAutoReplaceEnabled));
                     if (typeof showToast === 'function') {
-                        showToast(isAutoReplaceEnabled ? "⚡ Đã bật tự động thay thế viết tắt" : "⏸️ Đã tắt tự động thay thế viết tắt", "var(--btn-info)");
+                        showToast(isAutoReplaceEnabled ? "Đã bật tự động thay thế viết tắt" : "Đã tắt tự động thay thế viết tắt", "var(--btn-info)");
                     }
                 };
             }

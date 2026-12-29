@@ -17,6 +17,7 @@
 
     <!-- Liên kết File CSS bên ngoài -->
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="workspace.css">
 
     <!-- Liên kết các File Javascript đã được tách nhỏ trong thư mục js/ -->
     <script src="js/state.js" defer></script>
@@ -34,20 +35,24 @@
     <script src="js/google-drive.js" defer></script>
     <script src="js/project-manager.js" defer></script>
     <script src="js/app.js" defer></script>
+    <script src="js/workspace.js" defer></script>
 </head>
 <body>
+
+    <!-- Icon Lucide (ISC License, https://lucide.dev) -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" /></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol><symbol id="i-highlighter" viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3" /><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" /></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20" /><path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13" /></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol><symbol id="i-mouse-pointer-click" viewBox="0 0 24 24"><path d="M14 4.1 12 6" /><path d="m5.1 8-2.9-.8" /><path d="m6 12-1.9 2" /><path d="M7.2 2.2 8 5.1" /><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z" /></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><polyline points="3.29 7 12 12 20.71 7" /><path d="m7.5 4.27 9 5.15" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5" /><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="m16 6 4 14" /><path d="M12 6v14" /><path d="M8 8v12" /><path d="M4 4v16" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-list-checks" viewBox="0 0 24 24"><path d="M13 5h8" /><path d="M13 12h8" /><path d="M13 19h8" /><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /></symbol><symbol id="i-replace" viewBox="0 0 24 24"><path d="M14 4a1 1 0 0 1 1-1" /><path d="M15 10a1 1 0 0 1-1-1" /><path d="M21 4a1 1 0 0 0-1-1" /><path d="M21 9a1 1 0 0 1-1 1" /><path d="m3 7 3 3 3-3" /><path d="M6 10V5a2 2 0 0 1 2-2h2" /><rect x="3" y="14" width="7" height="7" rx="1" /></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></symbol><symbol id="i-spell-check" viewBox="0 0 24 24"><path d="m20 15-5.5 5.5L12 18" /><path d="m4 16 6-12 5.115 10.23" /><path d="M6 12h8" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol><symbol id="i-redo-2" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" /></symbol><symbol id="i-bold" viewBox="0 0 24 24"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" /></symbol><symbol id="i-italic" viewBox="0 0 24 24"><line x1="19" x2="10" y1="4" y2="4" /><line x1="14" x2="5" y1="20" y2="20" /><line x1="15" x2="9" y1="4" y2="20" /></symbol><symbol id="i-underline" viewBox="0 0 24 24"><path d="M6 4v6a6 6 0 0 0 12 0V4" /><line x1="4" x2="20" y1="20" y2="20" /></symbol><symbol id="i-superscript" viewBox="0 0 24 24"><path d="m4 19 8-8" /><path d="m12 19-8-8" /><path d="M20 12h-4c0-1.5.442-2 1.5-2.5S20 8.334 20 7.002c0-.472-.17-.93-.484-1.29a2.105 2.105 0 0 0-2.617-.436c-.42.239-.738.614-.899 1.06" /></symbol><symbol id="i-type" viewBox="0 0 24 24"><path d="M12 4v16" /><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /><path d="M9 20h6" /></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" /></symbol><symbol id="i-maximize-2" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="m21 3-7 7" /><path d="m3 21 7-7" /><path d="M9 21H3v-6" /></symbol><symbol id="i-minimize-2" viewBox="0 0 24 24"><path d="m14 10 7-7" /><path d="M20 10h-6V4" /><path d="m3 21 7-7" /><path d="M4 14h6v6" /></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol><symbol id="i-align-left" viewBox="0 0 24 24"><path d="M21 5H3" /><path d="M15 12H3" /><path d="M17 19H3" /></symbol><symbol id="i-align-center" viewBox="0 0 24 24"><path d="M21 5H3" /><path d="M17 12H7" /><path d="M19 19H5" /></symbol><symbol id="i-align-right" viewBox="0 0 24 24"><path d="M21 5H3" /><path d="M21 12H9" /><path d="M21 19H7" /></symbol><symbol id="i-remove-formatting" viewBox="0 0 24 24"><path d="M4 7V4h16v3" /><path d="M5 20h6" /><path d="M13 4 8 20" /><path d="m15 15 5 5" /><path d="m20 15-5 5" /></symbol><symbol id="i-eraser" viewBox="0 0 24 24"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" /><path d="m5.082 11.09 8.828 8.828" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol><symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z" /></symbol><symbol id="i-book-text" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /><path d="M8 11h8" /><path d="M8 7h6" /></symbol><symbol id="i-pilcrow" viewBox="0 0 24 24"><path d="M13 4v16" /><path d="M17 4v16" /><path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13" /></symbol><symbol id="i-columns-3" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /><path d="M15 3v18" /></symbol><symbol id="i-rows-3" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M21 9H3" /><path d="M21 15H3" /></symbol></svg>
 
     <header>
         <!-- THANH ĐIỀU HƯỚNG TRÊN CÙNG (TOP NAV BAR) -->
         <div class="top-nav-bar">
             <div class="nav-brand">
-                <span class="app-logo">📝</span>
+                <span class="app-logo"><svg class="ic" aria-hidden="true"><use href="#i-file-pen"></use></svg></span>
                 <span class="app-name">công cụ edit</span>
             </div>
 
             <nav class="main-nav-links">
                 <button class="nav-link active" id="nav-home">Trang chủ</button>
-                <button class="nav-link" id="nav-my-projects">📂 Dự án của tôi</button>
+                <button class="nav-link" id="nav-my-projects"><svg class="ic" aria-hidden="true"><use href="#i-library"></use></svg> Dự án của tôi</button>
             </nav>
 
             <div class="nav-right-controls">
@@ -78,18 +83,18 @@
 
                     <select id="theme-select" class="font-select" title="Chọn giao diện màu">
                         <optgroup label="Sáng & Pastel">
-                            <option value="light">☀️ Sáng sữa</option>
-                            <option value="sepia">🍂 Giấy ấm (Sepia)</option>
-                            <option value="sage">🍃 Xanh lục dịu</option>
-                            <option value="dreamy">🌸 Hồng tím pastel</option>
-                            <option value="peach">🍑 Mơ đào hoàng hôn</option>
-                            <option value="coral">🍓 Hồng trà san hô</option>
-                            <option value="aqua">🌊 Mây Lam Ngọc</option>
+                            <option value="light">Sáng sữa</option>
+                            <option value="sepia">Giấy ấm (Sepia)</option>
+                            <option value="sage">Xanh lục dịu</option>
+                            <option value="dreamy">Hồng tím pastel</option>
+                            <option value="peach">Mơ đào hoàng hôn</option>
+                            <option value="coral">Hồng trà san hô</option>
+                            <option value="aqua">Mây Lam Ngọc</option>
                         </optgroup>
                         <optgroup label="Tối & Dịu mắt">
-                            <option value="dark">🌙 Tối xám dịu</option>
-                            <option value="night">🌊 Đêm biển thẳm</option>
-                            <option value="oled">🖤 OLED Đen tuyền</option>
+                            <option value="dark">Tối xám dịu</option>
+                            <option value="night">Đêm biển thẳm</option>
+                            <option value="oled">OLED Đen tuyền</option>
                         </optgroup>
                     </select>
                 </div>
@@ -98,91 +103,58 @@
 
         <!-- THANH CHUYỂN MỤC TAB HIỆN CÓ -->
         <div class="nav-tabs">
-            <button class="tab-btn active" id="tab-edit">📝 1. Ê đít time</button>
-            <button class="tab-btn" id="tab-story">📚 2. Thông tin truyện</button>
+            <button class="tab-btn active" id="tab-edit"><svg class="ic" aria-hidden="true"><use href="#i-file-pen"></use></svg> 1. Ê đít time</button>
+            <button class="tab-btn" id="tab-story"><svg class="ic" aria-hidden="true"><use href="#i-book-text"></use></svg> 2. Thông tin truyện</button>
         </div>
         
         <!-- NHÓM THANH CÔNG CỤ DỊCH THUẬT MỤC 1 -->
         <div id="edit-tool-toolbars">
-            <div class="story-title-bar" style="background: var(--header-bg); border-bottom: 1px solid var(--border-color); padding: 8px 20px;">
+            <div class="story-title-bar ws-chapter-bar">
                 <span class="title-label">Tên chương / Tên file:</span>
                 <input type="text" id="chapter-title-input" placeholder="Nhập tên chương để lưu file (VD: Chuong 1)..." style="max-width: 400px; padding: 6px 12px;">
             </div>
 
-            <div class="toolbar">
-                <button class="btn-file" id="btn-import" title="Mở file truyện đã lưu">📂 Mở file</button>
-                <input type="file" id="file-input" accept=".json" style="display:none">
-                <button class="btn-file" id="btn-export" title="Lưu truyện thành file vào máy">💾 Lưu file</button>
-                <button type="button" class="btn-reset" id="btn-reset" title="Xóa toàn bộ bảng">🔄 Làm mới</button>
-                
-                <div class="divider"></div>
-                
-                <button class="btn-add" id="btn-add">➕ Thêm hàng</button>
-                <button class="btn-delete" id="btn-delete" title="Xóa hàng đang chọn">🗑️ Xóa hàng</button>
-                
-                <!-- NÚT BẬT/TẮT CHẾ ĐỘ CHỌN ĐỂ XÓA HÀNG LOẠT TRONG BẢNG -->
-                <button type="button" class="btn-tool" id="btn-toggle-batch" title="Bật/Tắt chế độ chọn và xóa hàng loạt">☑️ Chọn để xóa</button>
-                
+            <div class="toolbar ws-toolbar" role="toolbar" aria-label="Công cụ biên tập">
+                <div class="tb-group" role="group" aria-label="Quản lý tệp">
+                    <button type="button" class="tb " id="btn-import" data-tip="Mở file truyện đã lưu" aria-label="Mở file"><svg class="ic" aria-hidden="true"><use href="#i-folder-open"></use></svg><span class="tb-label">Mở file</span></button>
+                    <input type="file" id="file-input" accept=".json" style="display:none">
+                    <button type="button" class="tb tb-primary" id="btn-export" data-tip="Lưu truyện thành file vào máy" aria-label="Lưu file"><svg class="ic" aria-hidden="true"><use href="#i-save"></use></svg><span class="tb-label">Lưu file</span></button>
+                    <button type="button" class="tb tb-warning" id="btn-reset" data-tip="Làm mới: xóa toàn bộ bảng" aria-label="Làm mới"><svg class="ic" aria-hidden="true"><use href="#i-rotate-ccw"></use></svg><span class="tb-label">Làm mới</span></button>
+                    <button type="button" class="tb " id="btn-tb-projects" data-tip="Dự án của tôi" aria-label="Dự án"><svg class="ic" aria-hidden="true"><use href="#i-library"></use></svg><span class="tb-label">Dự án</span></button>
+                </div>
+                <div class="tb-group" role="group" aria-label="Chỉnh sửa nội dung">
+                    <button type="button" class="tb tb-primary" id="btn-add" data-tip="Thêm hàng ở cuối bảng" aria-label="Thêm hàng"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg><span class="tb-label">Thêm hàng</span></button>
+                    <button type="button" class="tb tb-danger" id="btn-delete" data-tip="Xóa hàng đang chọn" aria-label="Xóa hàng"><svg class="ic" aria-hidden="true"><use href="#i-trash-2"></use></svg><span class="tb-label">Xóa hàng</span></button>
+                    <button type="button" class="tb " id="btn-toggle-batch" data-tip="Bật/tắt chọn và xóa hàng loạt" aria-label="Chọn để xóa"><svg class="ic" aria-hidden="true"><use href="#i-list-checks"></use></svg><span class="tb-label">Chọn để xóa</span></button>
+                    <button type="button" class="tb " id="btn-replace-show" data-tip="Tìm và thay thế" aria-label="Tìm &amp; thay"><svg class="ic" aria-hidden="true"><use href="#i-replace"></use></svg><span class="tb-label">Tìm &amp; thay</span></button>
+                    <button type="button" class="tb " id="btn-history-show" data-tip="Lịch sử chỉnh sửa" aria-label="Lịch sử"><svg class="ic" aria-hidden="true"><use href="#i-history"></use></svg><span class="tb-label">Lịch sử</span></button>
+                </div>
+                <div class="tb-group" role="group" aria-label="Công cụ hỗ trợ dịch">
+                    <button type="button" class="tb " id="btn-shortcuts-manager" data-tip="Quản lý viết tắt tự động" aria-label="Viết tắt"><svg class="ic" aria-hidden="true"><use href="#i-zap"></use></svg><span class="tb-label">Viết tắt</span></button>
+                    <button type="button" class="tb " id="btn-spell-manager" data-tip="Kiểm tra chính tả và từ điển cá nhân" aria-label="Chính tả"><svg class="ic" aria-hidden="true"><use href="#i-spell-check"></use></svg><span class="tb-label">Chính tả</span></button>
+                    <button type="button" class="tb " id="btn-open-nameqt-modal" data-tip="Tải Name QT" aria-label="Name QT"><svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg><span class="tb-label">Name QT</span></button>
+                </div>
+                <div class="tb-group" role="group" aria-label="Định dạng và thao tác nhanh">
+                    <button type="button" class="tb tb-icon " id="btn-undo" data-tip="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác (Ctrl+Z)" disabled><svg class="ic" aria-hidden="true"><use href="#i-undo-2"></use></svg></button>
+                    <button type="button" class="tb tb-icon " id="btn-redo" data-tip="Làm lại (Ctrl+Y)" aria-label="Làm lại (Ctrl+Y)" disabled><svg class="ic" aria-hidden="true"><use href="#i-redo-2"></use></svg></button>
+                    <button type="button" class="tb tb-icon " id="btn-bold" data-tip="In đậm (Ctrl+B)" aria-label="In đậm (Ctrl+B)"><svg class="ic" aria-hidden="true"><use href="#i-bold"></use></svg></button>
+                    <button type="button" class="tb tb-icon " id="btn-italic" data-tip="In nghiêng (Ctrl+I)" aria-label="In nghiêng (Ctrl+I)"><svg class="ic" aria-hidden="true"><use href="#i-italic"></use></svg></button>
+                    <button type="button" class="tb tb-icon " id="btn-underline" data-tip="Gạch chân (Ctrl+U)" aria-label="Gạch chân (Ctrl+U)"><svg class="ic" aria-hidden="true"><use href="#i-underline"></use></svg></button>
+                    <button type="button" class="tb tb-icon " id="btn-add-footnote" data-tip="Thêm chú thích" aria-label="Thêm chú thích"><svg class="ic" aria-hidden="true"><use href="#i-superscript"></use></svg></button>
+                    <button type="button" class="tb" id="btn-menu-format" data-menu="ws-menu-format" data-tip="Màu, kiểu chữ, căn lề" aria-label="Định dạng khác" aria-haspopup="true" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-type"></use></svg><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>
+                </div>
+                <div class="tb-group tb-end" role="group" aria-label="Hiển thị">
+                    <button type="button" class="tb" id="btn-menu-view" data-menu="ws-menu-view" data-tip="Chiều cao hàng và độ rộng cột" aria-label="Hiển thị bảng" aria-haspopup="true" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-sliders-horizontal"></use></svg><span class="tb-label">Hiển thị</span><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>
+                    <button type="button" class="tb" id="btn-focus-mode" data-tip="Chế độ tập trung (Alt+Shift+F)" aria-label="Chế độ tập trung" aria-pressed="false"><span class="ws-focus-on"><svg class="ic" aria-hidden="true"><use href="#i-maximize-2"></use></svg></span><span class="ws-focus-off"><svg class="ic" aria-hidden="true"><use href="#i-minimize-2"></use></svg></span><span class="tb-label">Tập trung</span></button>
+                </div>
+
                 <!-- THANH ĐIỀU KHIỂN XÓA HÀNG LOẠT -->
                 <div id="batch-action-bar" style="display: none;">
                     <span id="batch-count-summary">Đã chọn: 0 hàng, 0 cột (0 ô)</span>
-                    <button type="button" class="btn-danger btn-sm" id="btn-batch-confirm-delete" disabled>🗑️ Xóa mục đã chọn</button>
-                    <button type="button" class="btn-file btn-sm" id="btn-batch-deselect">Bỏ chọn</button>
-                    <button type="button" class="btn-secondary btn-sm" id="btn-batch-cancel">✕ Hủy chọn</button>
+                    <button type="button" class="tb tb-danger" id="btn-batch-confirm-delete" data-tip="Xóa mục đã chọn" aria-label="Xóa mục đã chọn" disabled><svg class="ic" aria-hidden="true"><use href="#i-trash-2"></use></svg><span class="tb-label">Xóa mục đã chọn</span></button>
+                    <button type="button" class="tb " id="btn-batch-deselect" data-tip="Bỏ chọn" aria-label="Bỏ chọn"><svg class="ic" aria-hidden="true"><use href="#i-eraser"></use></svg><span class="tb-label">Bỏ chọn</span></button>
+                    <button type="button" class="tb " id="btn-batch-cancel" data-tip="Thoát chế độ chọn" aria-label="Hủy chọn"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg><span class="tb-label">Hủy chọn</span></button>
                 </div>
-
-                <div class="divider"></div>
-                
-                <button class="btn-tool" id="btn-replace-show">🔍 Tìm & Thay thế</button>
-                <button class="btn-tool" id="btn-history-show" title="Xem lịch sử sửa đổi biên dịch">📜 Lịch sử</button>
-                <button type="button" class="btn-tool" id="btn-shortcuts-manager" title="Quản lý và bật/tắt viết tắt tự động (Space / Enter)">⚡ Viết tắt</button>
-                <button type="button" class="btn-tool" id="btn-spell-manager" title="Bật/Tắt kiểm tra chính tả và quản lý từ điển cá nhân">🔤 Chính tả</button>
-
-                <div class="divider"></div>
-
-                <button class="btn-file" id="btn-open-nameqt-modal" title="Quản lý & Cập nhật từ điển Name QT">📥 Tải Name QT</button>
-                <button type="button" class="btn-tool" id="btn-toggle-dict-panel" title="Bật/Tắt khung tra từ điển nhanh">📖 Tra từ điển</button>
-            </div>
-
-            <!-- THANH CÔNG CỤ ĐỊNH DẠNG MỤC 1 -->
-            <div class="format-toolbar">
-                <button class="format-btn" id="btn-undo" title="Hoàn tác (Ctrl+Z)" disabled>↩️ Undo</button>
-                <button class="format-btn" id="btn-redo" title="Làm lại (Ctrl+Y)" disabled>🔁 Redo</button>
-                <div class="divider"></div>
-
-                <button class="format-btn" id="btn-bold" title="In đậm (Ctrl+B)"><b>B</b></button>
-                <button class="format-btn" id="btn-italic" title="In nghiêng (Ctrl+I)"><i>I</i></button>
-                <button class="format-btn" id="btn-underline" title="Gạch chân (Ctrl+U)"><u>U</u></button>
-                <button type="button" class="format-btn" id="btn-add-footnote" title="Thêm chú thích">¹</button>
-                <div class="divider"></div>
-
-                <div class="color-input-wrapper" title="Đổi màu chữ">
-                    🎨 Chữ: <input type="color" id="ribbon-forecolor" value="#334155" class="color-picker-box">
-                </div>
-                <div class="color-input-wrapper" title="Tô sáng nền chữ">
-                    🖌️ Tô: <input type="color" id="ribbon-hilitecolor" value="#fde047" class="color-picker-box">
-                    <button id="btn-clear-hilite" title="Xóa màu nền tô" style="background:transparent; border:none; margin-left:4px; cursor:pointer; font-size:0.8rem; display:inline-flex; align-items:center;">❌</button>
-                </div>
-                <div class="divider"></div>
-
-                <select id="ribbon-case" class="font-select" title="Đổi kiểu chữ / Chiều rộng" style="margin-left: 0; max-width: 200px;">
-                    <option value="">-- Kiểu chữ / Chiều rộng --</option>
-                    <option value="sentence">Sentence case (Hoa đầu câu)</option>
-                    <option value="lowercase">lowercase (viết thường)</option>
-                    <option value="uppercase">UPPERCASE (VIẾT HOA)</option>
-                    <option value="capitalize">Capitalize Each Word (Mỗi Từ)</option>
-                    <option value="toggle">tOGGLE cASE (Đảo ngược)</option>
-                    <option value="half">Half-width (Bán giác)</option>
-                    <option value="full">Full-width (Toàn giác)</option>
-                </select>
-                <div class="divider"></div>
-
-                <button class="format-btn" id="btn-align-left" title="Căn lề trái">◀ Trái</button>
-                <button class="format-btn" id="btn-align-center" title="Căn giữa">⏺ Giữa</button>
-                <button class="format-btn" id="btn-align-right" title="Căn phải">▶ Phải</button>
-                <div class="divider"></div>
-
-                <button class="format-btn" id="btn-clear-format" title="Xóa định dạng đang chọn" style="color: var(--btn-danger); border-color: var(--btn-danger);">🧹 Xóa Định Dạng</button>
             </div>
         </div>
     </header>
@@ -200,74 +172,74 @@
                             </th>
 
                             <!-- 1. CỘT RAW -->
-                            <th>
+                            <th data-wscol="raw">
                                 <div class="th-wrapper">
                                     <label class="batch-col-toggle batch-toggle-el" style="display: none;">
                                         <input type="checkbox" class="batch-col-checkbox" data-col="raw"> Chọn cột
                                     </label>
                                     <span class="th-title">Raw</span>
                                     <span class="col-count" id="count-raw" title="0 từ • 0 ký tự">0 từ</span>
-                                    <button class="col-copy-btn" data-col="raw" data-format="single">📋 Copy</button>
+                                    <button class="col-copy-btn" data-col="raw" data-format="single" data-tip="Sao chép cả cột" aria-label="Sao chép cột"><svg class="ic" aria-hidden="true"><use href="#i-copy"></use></svg> Copy</button>
                                 </div>
                             </th>
 
                             <!-- 2. CỘT PINYIN -->
-                            <th>
+                            <th data-wscol="pinyin">
                                 <div class="th-wrapper">
                                     <label class="batch-col-toggle batch-toggle-el" style="display: none;">
                                         <input type="checkbox" class="batch-col-checkbox" data-col="pinyin"> Chọn cột
                                     </label>
                                     <span class="th-title">Pinyin</span>
                                     <span class="col-count" id="count-pinyin" title="0 từ • 0 ký tự">0 từ</span>
-                                    <button class="col-copy-btn" data-col="pinyin" data-format="single">📋 Copy</button>
+                                    <button class="col-copy-btn" data-col="pinyin" data-format="single" data-tip="Sao chép cả cột" aria-label="Sao chép cột"><svg class="ic" aria-hidden="true"><use href="#i-copy"></use></svg> Copy</button>
                                 </div>
                             </th>
 
                             <!-- 3. CỘT BẢN QT (ĐÃ CHUYỂN LÊN VỊ TRÍ SỐ 3) -->
-                            <th>
+                            <th data-wscol="qt">
                                 <div class="th-wrapper">
                                     <label class="batch-col-toggle batch-toggle-el" style="display: none;">
                                         <input type="checkbox" class="batch-col-checkbox" data-col="qt"> Chọn cột
                                     </label>
                                     <span class="th-title">Bản QT</span>
                                     <span class="col-count" id="count-qt" title="0 từ • 0 ký tự">0 từ</span>
-                                    <button class="col-copy-btn" data-col="qt" data-format="story">📋 Copy</button>
+                                    <button class="col-copy-btn" data-col="qt" data-format="story" data-tip="Sao chép cả cột" aria-label="Sao chép cột"><svg class="ic" aria-hidden="true"><use href="#i-copy"></use></svg> Copy</button>
                                 </div>
                             </th>
 
                             <!-- 4. CỘT BẢN Ê ĐÍT (VỊ TRÍ SỐ 4) -->
-                            <th>
+                            <th data-wscol="translation">
                                 <div class="th-wrapper">
                                     <label class="batch-col-toggle batch-toggle-el" style="display: none;">
                                         <input type="checkbox" class="batch-col-checkbox" data-col="translation"> Chọn cột
                                     </label>
                                     <span class="th-title">Bản ê đít</span>
                                     <span class="col-count" id="count-translation" title="0 từ • 0 ký tự">0 từ</span>
-                                    <button class="col-copy-btn" data-col="translation" data-format="story">📋 Copy</button>
+                                    <button class="col-copy-btn" data-col="translation" data-format="story" data-tip="Sao chép cả cột" aria-label="Sao chép cột"><svg class="ic" aria-hidden="true"><use href="#i-copy"></use></svg> Copy</button>
                                 </div>
                             </th>
 
                             <!-- 5. CỘT BẢN BÊ TA (VỊ TRÍ SỐ 5) -->
-                            <th>
+                            <th data-wscol="edit">
                                 <div class="th-wrapper">
                                     <label class="batch-col-toggle batch-toggle-el" style="display: none;">
                                         <input type="checkbox" class="batch-col-checkbox" data-col="edit"> Chọn cột
                                     </label>
                                     <span class="th-title">Bản bê ta</span>
                                     <span class="col-count" id="count-edit" title="0 từ • 0 ký tự">0 từ</span>
-                                    <button class="col-copy-btn" data-col="edit" data-format="story">📋 Copy</button>
+                                    <button class="col-copy-btn" data-col="edit" data-format="story" data-tip="Sao chép cả cột" aria-label="Sao chép cột"><svg class="ic" aria-hidden="true"><use href="#i-copy"></use></svg> Copy</button>
                                 </div>
                             </th>
 
                             <!-- 6. CỘT CHÚ THÍCH (BẮT BUỘC Ở VỊ TRÍ CUỐI CÙNG - SỐ 6) -->
-                            <th>
+                            <th data-wscol="meaning">
                                 <div class="th-wrapper">
                                     <label class="batch-col-toggle batch-toggle-el" style="display: none;">
                                         <input type="checkbox" class="batch-col-checkbox" data-col="meaning"> Chọn cột
                                     </label>
                                     <span class="th-title">Chú thích</span>
                                     <span class="col-count" id="count-meaning" title="0 từ • 0 ký tự">0 từ</span>
-                                    <button class="col-copy-btn" data-col="meaning" data-format="single">📋 Copy</button>
+                                    <button class="col-copy-btn" data-col="meaning" data-format="single" data-tip="Sao chép cả cột" aria-label="Sao chép cột"><svg class="ic" aria-hidden="true"><use href="#i-copy"></use></svg> Copy</button>
                                 </div>
                             </th>
                         </tr>
@@ -284,19 +256,19 @@
                 <input type="text" id="story-title-input" placeholder="Nhập tên truyện cần lưu...">
                 
                 <div class="story-header-actions">
-                    <button class="btn-copy btn-sm" id="btn-copy-all-meta" title="Sao chép toàn bộ thông tin truyện">📋 Copy toàn bộ thông tin</button>
-                    <button class="btn-file btn-sm btn-prose-import-trigger" id="btn-import-prose-meta" title="Tự động tạo bảng thông tin từ văn bản" onclick="openProseImportModal()">📄 Text tạo bảng</button>
-                    <button class="btn-file btn-sm" id="btn-meta-undo" title="Hoàn tác thông tin (Ctrl+Z)" disabled>↩️ Undo</button>
-                    <button class="btn-file btn-sm" id="btn-meta-redo" title="Làm lại thông tin (Ctrl+Y)" disabled>🔁 Redo</button>
+                    <button class="btn-copy btn-sm" id="btn-copy-all-meta" title="Sao chép toàn bộ thông tin truyện"><svg class=ic aria-hidden=true><use href=#i-copy></use></svg> Copy toàn bộ thông tin</button>
+                    <button class="btn-file btn-sm btn-prose-import-trigger" id="btn-import-prose-meta" title="Tự động tạo bảng thông tin từ văn bản" onclick="openProseImportModal()"><svg class=ic aria-hidden=true><use href=#i-file-text></use></svg> Text tạo bảng</button>
+                    <button class="btn-file btn-sm" id="btn-meta-undo" title="Hoàn tác thông tin (Ctrl+Z)" disabled><svg class=ic aria-hidden=true><use href=#i-undo-2></use></svg> Undo</button>
+                    <button class="btn-file btn-sm" id="btn-meta-redo" title="Làm lại thông tin (Ctrl+Y)" disabled><svg class=ic aria-hidden=true><use href=#i-redo-2></use></svg> Redo</button>
                     
-                    <button class="btn-reset btn-sm" id="btn-reset-meta" title="Làm mới toàn bộ thông tin truyện">🔄 Làm mới</button>
+                    <button class="btn-reset btn-sm" id="btn-reset-meta" title="Làm mới toàn bộ thông tin truyện"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Làm mới</button>
                     
                     <div class="divider" style="height: 18px; margin: 0 4px;"></div>
                     
-                    <button class="btn-tool btn-sm" id="btn-history-meta-show" title="Xem lịch sử sửa đổi thông tin truyện">📜 Lịch sử thông tin</button>
+                    <button class="btn-tool btn-sm" id="btn-history-meta-show" title="Xem lịch sử sửa đổi thông tin truyện"><svg class=ic aria-hidden=true><use href=#i-history></use></svg> Lịch sử thông tin</button>
                     
-                    <button class="btn-file btn-sm" id="btn-export-meta">💾 Lưu thông tin (.JSON)</button>
-                    <button class="btn-file btn-sm" id="btn-import-meta">📂 Mở file thông tin</button>
+                    <button class="btn-file btn-sm" id="btn-export-meta"><svg class=ic aria-hidden=true><use href=#i-save></use></svg> Lưu thông tin (.JSON)</button>
+                    <button class="btn-file btn-sm" id="btn-import-meta"><svg class=ic aria-hidden=true><use href=#i-folder-open></use></svg> Mở file thông tin</button>
                     <input type="file" id="metadata-file-input" accept=".json" style="display:none">
                 </div>
             </div>
@@ -304,7 +276,7 @@
             <!-- THANH TÌM KIẾM THÔNG TIN TRUYỆN THỜI GIAN THỰC -->
             <div class="meta-search-container">
                 <div class="meta-search-wrapper">
-                    <span class="meta-search-icon">🔍</span>
+                    <span class="meta-search-icon"><svg class=ic aria-hidden=true><use href=#i-search></use></svg></span>
                     <input type="text" id="meta-search-input" placeholder="Tìm nhân vật, cách xưng hô, thuật ngữ...">
                     <button type="button" id="btn-clear-meta-search" class="btn-clear-search" style="display: none;" title="Xóa từ khóa">✕</button>
                 </div>
@@ -316,9 +288,9 @@
                     <div class="section-toolbar">
                         <span class="section-collapse-toggle" title="Thu gọn / Mở rộng"><i class="collapse-icon">▼</i> 1. Nhân vật trong truyện</span>
                         <div class="section-actions">
-                            <button class="btn-copy btn-sm" id="btn-copy-chars" title="Copy danh sách nhân vật">📋 Copy mục này</button>
-                            <button class="btn-add btn-sm" id="btn-add-char">➕ Thêm nhân vật</button>
-                            <button class="btn-delete btn-sm" id="btn-delete-char" title="Xóa nhân vật đang chọn">🗑️ Xóa</button>
+                            <button class="btn-copy btn-sm" id="btn-copy-chars" title="Copy danh sách nhân vật"><svg class=ic aria-hidden=true><use href=#i-copy></use></svg> Copy mục này</button>
+                            <button class="btn-add btn-sm" id="btn-add-char"><svg class=ic aria-hidden=true><use href=#i-plus></use></svg> Thêm nhân vật</button>
+                            <button class="btn-delete btn-sm" id="btn-delete-char" title="Xóa nhân vật đang chọn"><svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg> Xóa</button>
                         </div>
                     </div>
                     <div class="info-cards-scroll" id="body-characters"></div>
@@ -329,9 +301,9 @@
                     <div class="section-toolbar">
                         <span class="section-collapse-toggle" title="Thu gọn / Mở rộng"><i class="collapse-icon">▼</i> 2. Xưng hô</span>
                         <div class="section-actions">
-                            <button class="btn-copy btn-sm" id="btn-copy-pros" title="Copy danh sách xưng hô">📋 Copy mục này</button>
-                            <button class="btn-add btn-sm" id="btn-add-pro">➕ Thêm xưng hô</button>
-                            <button class="btn-delete btn-sm" id="btn-delete-pro" title="Xóa xưng hô đang chọn">🗑️ Xóa</button>
+                            <button class="btn-copy btn-sm" id="btn-copy-pros" title="Copy danh sách xưng hô"><svg class=ic aria-hidden=true><use href=#i-copy></use></svg> Copy mục này</button>
+                            <button class="btn-add btn-sm" id="btn-add-pro"><svg class=ic aria-hidden=true><use href=#i-plus></use></svg> Thêm xưng hô</button>
+                            <button class="btn-delete btn-sm" id="btn-delete-pro" title="Xóa xưng hô đang chọn"><svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg> Xóa</button>
                         </div>
                     </div>
                     <div class="info-cards-scroll" id="body-pronouns"></div>
@@ -342,9 +314,9 @@
                     <div class="section-toolbar">
                         <span class="section-collapse-toggle" title="Thu gọn / Mở rộng"><i class="collapse-icon">▼</i> 3. Thống nhất từ ngữ</span>
                         <div class="section-actions">
-                            <button class="btn-copy btn-sm" id="btn-copy-terms" title="Copy danh sách thuật ngữ">📋 Copy mục này</button>
-                            <button class="btn-add btn-sm" id="btn-add-term">➕ Thêm từ ngữ</button>
-                            <button class="btn-delete btn-sm" id="btn-delete-term" title="Xóa từ ngữ đang chọn">🗑️ Xóa</button>
+                            <button class="btn-copy btn-sm" id="btn-copy-terms" title="Copy danh sách thuật ngữ"><svg class=ic aria-hidden=true><use href=#i-copy></use></svg> Copy mục này</button>
+                            <button class="btn-add btn-sm" id="btn-add-term"><svg class=ic aria-hidden=true><use href=#i-plus></use></svg> Thêm từ ngữ</button>
+                            <button class="btn-delete btn-sm" id="btn-delete-term" title="Xóa từ ngữ đang chọn"><svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg> Xóa</button>
                         </div>
                     </div>
                     <div class="info-cards-scroll" id="body-terms"></div>
@@ -356,7 +328,7 @@
     <!-- HỘP THOẠI MODAL: QUẢN LÝ NAME QT ĐA FILE -->
     <div class="modal-overlay" id="modal-nameqt">
         <div class="modal-content">
-            <h3>📥 Quản lý Name QT</h3>
+            <h3><svg class=ic aria-hidden=true><use href=#i-download></use></svg> Quản lý Name QT</h3>
             <p class="modal-desc" id="nameqt-status">Hiện có 0 từ trong từ điển Name QT.</p>
 
             <div class="modal-body-scroll">
@@ -379,9 +351,9 @@
 
             <div class="modal-actions">
                 <button class="btn-file" id="btn-close-nameqt-modal" style="margin-right: auto;">Hủy</button>
-                <button class="btn-secondary" id="btn-cancel-edit-file" style="display:none;">❌ Hủy sửa file</button>
-                <button class="btn-danger" id="btn-reset-nameqt">🗑️ Reset / Xóa hết từ điển</button>
-                <button class="btn-add" id="btn-update-nameqt">✔️ Cập nhật Name QT</button>
+                <button class="btn-secondary" id="btn-cancel-edit-file" style="display:none;"><svg class=ic aria-hidden=true><use href=#i-x></use></svg> Hủy sửa file</button>
+                <button class="btn-danger" id="btn-reset-nameqt"><svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg> Reset / Xóa hết từ điển</button>
+                <button class="btn-add" id="btn-update-nameqt"><svg class=ic aria-hidden=true><use href=#i-check></use></svg> Cập nhật Name QT</button>
             </div>
         </div>
     </div>
@@ -389,7 +361,7 @@
     <!-- Hộp thoại Tìm và Thay thế (ĐÃ CẬP NHẬT MENU CHỌN CỘT THEO THỨ TỰ MỚI) -->
     <div class="modal-overlay" id="modal-replace">
         <div class="modal-content">
-            <h3>🔍 Tìm kiếm & Thay thế Nâng cao</h3>
+            <h3><svg class=ic aria-hidden=true><use href=#i-search></use></svg> Tìm kiếm & Thay thế Nâng cao</h3>
             <div class="modal-body-scroll">
                 <div class="modal-group">
                     <label>Tìm từ / Cụm từ:</label>
@@ -426,10 +398,10 @@
             </div>
             <div class="modal-actions">
                 <button class="btn-file" id="btn-close-modal" style="margin-right: auto;">Hủy</button>
-                <button class="btn-reset" id="btn-clear-highlight">🧹 Xóa tô sáng</button>
-                <button class="btn-tool" id="btn-highlight-all">🖌️ Tô sáng tất cả</button>
-                <button class="btn-add" id="btn-replace-next">✔️ Thay thế</button>
-                <button class="btn-add" id="btn-replace-all" style="background-color: var(--btn-success);">✔️ Tất cả</button>
+                <button class="btn-reset" id="btn-clear-highlight"><svg class=ic aria-hidden=true><use href=#i-eraser></use></svg> Xóa tô sáng</button>
+                <button class="btn-tool" id="btn-highlight-all"><svg class=ic aria-hidden=true><use href=#i-highlighter></use></svg> Tô sáng tất cả</button>
+                <button class="btn-add" id="btn-replace-next"><svg class=ic aria-hidden=true><use href=#i-check></use></svg> Thay thế</button>
+                <button class="btn-add" id="btn-replace-all" style="background-color: var(--btn-success);"><svg class=ic aria-hidden=true><use href=#i-check></use></svg> Tất cả</button>
             </div>
         </div>
     </div>
@@ -437,7 +409,7 @@
     <!-- Hộp thoại Lịch sử sửa đổi -->
     <div class="modal-overlay" id="modal-history">
         <div class="modal-content">
-            <h3>🕒 Lịch sử sửa đổi</h3>
+            <h3><svg class=ic aria-hidden=true><use href=#i-history></use></svg> Lịch sử sửa đổi</h3>
             <p class="modal-desc">Bản sao lưu tự động được lưu trước khi thực hiện thay đổi lớn hoặc sau mỗi 15 giây gõ phím.</p>
             <div id="history-list" class="history-container"></div>
             <div class="modal-actions">
@@ -446,12 +418,12 @@
         </div>
     </div>
     
-    <button id="quick-name-btn" class="quick-name-btn" style="display:none;">➕ Thêm từ</button>
+    <button id="quick-name-btn" class="quick-name-btn" style="display:none;"><svg class=ic aria-hidden=true><use href=#i-plus></use></svg> Thêm từ</button>
 
     <!-- HỘP THOẠI MODAL THÊM NAME KIỂU QUICK TRANSLATOR chuẩn -->
     <div class="modal-overlay" id="modal-add-name">
         <div class="modal-content modal-name-editor">
-            <h3>🔤 Thêm & Thay Thế Name Mới</h3>
+            <h3><svg class=ic aria-hidden=true><use href=#i-type></use></svg> Thêm & Thay Thế Name Mới</h3>
             
             <div class="name-editor-body">
                 <div class="name-helpers">
@@ -491,7 +463,7 @@
 
             <div class="modal-actions">
                 <button class="btn-file" id="btn-close-addname-modal" style="margin-right: auto;">Hủy</button>
-                <button class="btn-add" id="btn-save-quick-name">✔️ Thay Name & Lưu file Name tự sửa.txt</button>
+                <button class="btn-add" id="btn-save-quick-name"><svg class=ic aria-hidden=true><use href=#i-check></use></svg> Thay Name & Lưu file Name tự sửa.txt</button>
             </div>
         </div>
     </div>
@@ -501,7 +473,7 @@
         <div class="modal-content shortcut-modal-box">
             <div class="shortcut-modal-header">
                 <div class="shortcut-header-title-wrap">
-                    <span class="shortcut-header-icon">⚡</span>
+                    <span class="shortcut-header-icon"><svg class=ic aria-hidden=true><use href=#i-zap></use></svg></span>
                     <h3 class="shortcut-header-title">Quản lý Viết tắt</h3>
                 </div>
                 <button type="button" class="btn-modal-close-icon btn-close-modal-trigger" title="Đóng">&times;</button>
@@ -521,16 +493,16 @@
             <div class="shortcut-actions-row">
                 <div class="shortcut-btn-group">
                     <button type="button" class="btn-tool-sub" id="btn-sync-shortcuts-gdrive" title="Đồng bộ 2 chiều với tệp VietTat.json trên Google Drive">
-                        <span>☁️</span> Đồng bộ Drive
+                        <span><svg class=ic aria-hidden=true><use href=#i-cloud></use></svg></span> Đồng bộ Drive
                     </button>
                     <button type="button" class="btn-tool-sub" id="btn-pull-shortcuts-gdrive" title="Tải dữ liệu từ VietTat.json trên Drive để khôi phục">
-                        <span>📥</span> Tải từ Drive
+                        <span><svg class=ic aria-hidden=true><use href=#i-download></use></svg></span> Tải từ Drive
                     </button>
                     <button type="button" class="btn-tool-sub" id="btn-export-shortcuts" title="Xuất danh sách ra tệp VietTat.json trên máy">
-                        <span>💾</span> Xuất JSON
+                        <span><svg class=ic aria-hidden=true><use href=#i-save></use></svg></span> Xuất JSON
                     </button>
                     <button type="button" class="btn-tool-sub" id="btn-import-shortcuts-btn" title="Nhập danh sách từ tệp JSON">
-                        <span>📂</span> Nhập JSON
+                        <span><svg class=ic aria-hidden=true><use href=#i-folder-open></use></svg></span> Nhập JSON
                     </button>
                     <input type="file" id="input-import-shortcuts-file" accept=".json" style="display:none">
                 </div>
@@ -543,14 +515,14 @@
                     <input type="text" id="shortcut-val-input" class="shortcut-input-field val-field" placeholder="Nội dung thay thế (VD: được)">
                 </div>
                 <div class="form-btns-wrap">
-                    <button type="button" class="btn-add shortcut-submit-btn" id="btn-add-shortcut">➕ Thêm</button>
+                    <button type="button" class="btn-add shortcut-submit-btn" id="btn-add-shortcut"><svg class=ic aria-hidden=true><use href=#i-plus></use></svg> Thêm</button>
                     <button type="button" class="btn-secondary shortcut-cancel-btn" id="btn-cancel-edit-shortcut" style="display:none;">✕ Hủy</button>
                 </div>
             </div>
 
             <div class="shortcut-list-wrap">
                 <div class="shortcut-search-bar">
-                    <span class="search-icon">🔍</span>
+                    <span class="search-icon"><svg class=ic aria-hidden=true><use href=#i-search></use></svg></span>
                     <input type="text" id="shortcut-search-input" placeholder="Tìm kiếm viết tắt hoặc nội dung thay thế...">
                 </div>
                 <div class="shortcut-list-scroll" id="shortcut-list-body"></div>
@@ -566,24 +538,24 @@
     <!-- HỘP THOẠI MODAL: QUẢN LÝ DỰ ÁN CỦA TÔI -->
     <div class="modal-overlay" id="modal-my-data">
         <div class="modal-content modal-projects-box">
-            <h3>📂 Dự án của tôi</h3>
+            <h3><svg class=ic aria-hidden=true><use href=#i-folder-open></use></svg> Dự án của tôi</h3>
             <div class="pm-summary" id="storage-summary-info">Đang tính toán dung lượng...</div>
 
             <div class="project-toolbar-bar" style="display:flex; gap:8px; align-items:center; margin: 8px 0; flex-wrap:wrap;">
-                <input type="text" id="project-search-input" placeholder="🔍 Tìm kiếm dự án / chương truyện..." style="flex:1; min-width:180px; padding:6px 10px; border:1px solid var(--border-color); border-radius:6px; background:var(--bg-color); color:var(--text-color); font-size:0.88rem;">
+                <input type="text" id="project-search-input" placeholder="Tìm kiếm dự án / chương truyện..." style="flex:1; min-width:180px; padding:6px 10px; border:1px solid var(--border-color); border-radius:6px; background:var(--bg-color); color:var(--text-color); font-size:0.88rem;">
                 <select id="project-sort-select" class="font-select" style="margin:0; padding:6px 8px; font-size:0.85rem;">
                     <option value="updated-desc">Mới nhất trước</option>
                     <option value="updated-asc">Cũ nhất trước</option>
                     <option value="name-asc">Tên A-Z</option>
                     <option value="size-desc">Dung lượng lớn</option>
                 </select>
-                <button type="button" class="btn-tool btn-sm" id="btn-toggle-project-batch" onclick="toggleProjectBatchMode()" title="Bật/Tắt chế độ chọn nhiều dự án">☑️ Chọn nhiều</button>
+                <button type="button" class="btn-tool btn-sm" id="btn-toggle-project-batch" onclick="toggleProjectBatchMode()" title="Bật/Tắt chế độ chọn nhiều dự án"><svg class=ic aria-hidden=true><use href=#i-list-checks></use></svg> Chọn nhiều</button>
             </div>
 
             <div id="project-batch-bar" class="project-batch-bar" style="display: none;">
                 <span id="project-batch-summary">Đã chọn: 0 dự án</span>
-                <button type="button" class="btn-tool btn-xs" id="btn-project-batch-move" onclick="executeProjectBatchMove()" style="display: none;" disabled title="Chuyển các chương đã chọn sang truyện khác">📦 Chuyển sang truyện khác</button>
-                <button type="button" class="btn-danger btn-xs" id="btn-project-batch-delete" onclick="executeProjectBatchDelete()" disabled>🗑️ Xóa dự án đã chọn</button>
+                <button type="button" class="btn-tool btn-xs" id="btn-project-batch-move" onclick="executeProjectBatchMove()" style="display: none;" disabled title="Chuyển các chương đã chọn sang truyện khác"><svg class=ic aria-hidden=true><use href=#i-package></use></svg> Chuyển sang truyện khác</button>
+                <button type="button" class="btn-danger btn-xs" id="btn-project-batch-delete" onclick="executeProjectBatchDelete()" disabled><svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg> Xóa dự án đã chọn</button>
                 <button type="button" class="btn-file btn-xs" id="btn-project-batch-deselect" onclick="deselectAllProjectBatch()">Bỏ chọn</button>
                 <button type="button" class="btn-secondary btn-xs" id="btn-project-batch-exit" onclick="toggleProjectBatchMode(false)">✕ Thoát</button>
             </div>
@@ -608,26 +580,26 @@
 
             <div class="modal-actions" style="margin-top: 12px;">
                 <button class="btn-file btn-sm" id="btn-close-my-data" style="margin-right: auto;">Đóng</button>
-                <button class="btn-add btn-sm" id="btn-save-current-as-project">💾 Lưu chương hiện tại thành dự án</button>
+                <button class="btn-add btn-sm" id="btn-save-current-as-project"><svg class=ic aria-hidden=true><use href=#i-save></use></svg> Lưu chương hiện tại thành dự án</button>
             </div>
         </div>
 
         <div id="project-dropdown-menu" class="proj-dropdown-menu" style="display: none;">
             <button type="button" class="proj-menu-item" data-action="rename">
-                <span class="proj-menu-icon">✏️</span> Đổi tên
+                <span class="proj-menu-icon"><svg class=ic aria-hidden=true><use href=#i-pencil></use></svg></span> Đổi tên
             </button>
             <button type="button" class="proj-menu-item" data-action="duplicate">
-                <span class="proj-menu-icon">📄</span> Sao chép dự án
+                <span class="proj-menu-icon"><svg class=ic aria-hidden=true><use href=#i-file-text></use></svg></span> Sao chép dự án
             </button>
             <button type="button" class="proj-menu-item" data-action="move">
-                <span class="proj-menu-icon">📦</span> Chuyển sang truyện khác
+                <span class="proj-menu-icon"><svg class=ic aria-hidden=true><use href=#i-package></use></svg></span> Chuyển sang truyện khác
             </button>
             <button type="button" class="proj-menu-item" data-action="replace">
-                <span class="proj-menu-icon">🔄</span> Thay thế dữ liệu
+                <span class="proj-menu-icon"><svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg></span> Thay thế dữ liệu
             </button>
             <div class="proj-menu-divider"></div>
             <button type="button" class="proj-menu-item text-danger" data-action="delete">
-                <span class="proj-menu-icon">🗑️</span> Xóa dự án
+                <span class="proj-menu-icon"><svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg></span> Xóa dự án
             </button>
         </div>
     </div>
@@ -636,14 +608,14 @@
     <div class="modal-overlay" id="modal-gdrive-auth">
         <div class="modal-content sage-gdrive-card">
             <div class="sage-gdrive-header">
-                <span class="sage-gdrive-icon">🌿📁</span>
+                <span class="sage-gdrive-icon"><svg class=ic aria-hidden=true><use href=#i-leaf></use></svg><svg class=ic aria-hidden=true><use href=#i-folder></use></svg></span>
                 <h3>Không Gian Google Drive Của Bạn</h3>
                 <p>Lưu trữ và đồng bộ kho truyện vĩnh viễn với 15 GB miễn phí</p>
             </div>
 
             <div class="sage-gdrive-body">
                 <div id="gdrive-status-box" class="sage-gdrive-status">
-                    <span>Trạng thái: <strong>🟡 Chưa kết nối Google Drive</strong></span>
+                    <span>Trạng thái: <strong>Chưa kết nối Google Drive</strong></span>
                 </div>
 
                 <div class="sage-gdrive-desc">
@@ -654,7 +626,7 @@
             <div class="modal-actions sage-gdrive-actions">
                 <button type="button" class="btn-file" id="btn-close-gdrive-modal">Đóng</button>
                 <button type="button" class="btn-danger" id="btn-disconnect-gdrive" style="display:none;">Ngắt kết nối</button>
-                <button type="button" class="btn-sage-gdrive-login" id="btn-login-gdrive">🌿 Đăng nhập Google Drive</button>
+                <button type="button" class="btn-sage-gdrive-login" id="btn-login-gdrive"><svg class=ic aria-hidden=true><use href=#i-leaf></use></svg> Đăng nhập Google Drive</button>
             </div>
         </div>
     </div>
@@ -662,26 +634,57 @@
     <!-- HỘP THOẠI MODAL: KIỂM TRA CHÍNH TẢ & TỪ ĐIỂN CÁ NHÂN -->
     <div class="modal-overlay" id="modal-spell">
         <div class="modal-content spell-modal">
-            <h3>🔤 Kiểm tra chính tả</h3>
+            <h3><svg class=ic aria-hidden=true><use href=#i-type></use></svg> Kiểm tra chính tả</h3>
             <label class="spell-toggle"><input type="checkbox" id="spell-enabled"> Bật kiểm tra cho Bản ê đít, Bản bê ta và Chú thích</label>
             <p class="spell-warning" id="spell-unsupported" hidden>Trình duyệt này chưa hỗ trợ gạch chân. Gợi ý vẫn hiện khi gõ xong từ hoặc bấm vào từ. Hãy dùng Chrome, Edge, Firefox hoặc Safari bản mới.</p>
             <div class="spell-add-row">
                 <input type="text" id="spell-word-input" placeholder="Thêm tên riêng, địa danh, thuật ngữ (cách nhau bằng dấu phẩy)">
-                <button type="button" class="btn-add btn-sm" id="btn-spell-add">➕ Thêm</button>
+                <button type="button" class="btn-add btn-sm" id="btn-spell-add"><svg class=ic aria-hidden=true><use href=#i-plus></use></svg> Thêm</button>
             </div>
-            <input type="text" id="spell-word-search" placeholder="🔍 Tìm trong từ điển cá nhân...">
+            <input type="text" id="spell-word-search" placeholder="Tìm trong từ điển cá nhân...">
             <div class="spell-count">Đã thêm: <strong id="spell-word-count">0</strong> mục. Tên nhân vật và thuật ngữ trong mục "Thông tin truyện" được tự động chấp nhận.</div>
             <ul id="spell-word-list" translate="no"></ul>
             <div class="modal-actions">
                 <button type="button" class="btn-file btn-sm" id="btn-spell-close" style="margin-right:auto;">Đóng</button>
-                <button type="button" class="btn-tool btn-sm" id="btn-spell-import">📂 Nhập JSON</button>
-                <button type="button" class="btn-tool btn-sm" id="btn-spell-export">💾 Xuất JSON</button>
+                <button type="button" class="btn-tool btn-sm" id="btn-spell-import"><svg class=ic aria-hidden=true><use href=#i-folder-open></use></svg> Nhập JSON</button>
+                <button type="button" class="btn-tool btn-sm" id="btn-spell-export"><svg class=ic aria-hidden=true><use href=#i-save></use></svg> Xuất JSON</button>
                 <input type="file" id="spell-import-file" accept=".json" style="display:none">
             </div>
         </div>
     </div>
 
     <!-- Hộp thông báo Toast -->
+    <!-- MENU MỞ RỘNG CỦA THANH CÔNG CỤ -->
+    <div class="ws-menu" id="ws-menu-format" hidden>
+        <label class="ws-row">Màu chữ <input type="color" id="ribbon-forecolor" value="#334155" class="color-picker-box"></label>
+        <div class="ws-row">Tô nền <span class="ws-inline"><input type="color" id="ribbon-hilitecolor" value="#fde047" class="color-picker-box"><button type="button" class="tb tb-icon " id="btn-clear-hilite" data-tip="Xóa màu nền tô" aria-label="Xóa màu nền tô"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg></button></span></div>
+        <select id="ribbon-case" class="font-select" aria-label="Đổi kiểu chữ hoặc chiều rộng">
+            <option value="">Kiểu chữ / Chiều rộng</option>
+            <option value="sentence">Sentence case (Hoa đầu câu)</option>
+            <option value="lowercase">lowercase (viết thường)</option>
+            <option value="uppercase">UPPERCASE (VIẾT HOA)</option>
+            <option value="capitalize">Capitalize Each Word (Mỗi Từ)</option>
+            <option value="toggle">tOGGLE cASE (Đảo ngược)</option>
+            <option value="half">Half-width (Bán giác)</option>
+            <option value="full">Full-width (Toàn giác)</option>
+        </select>
+        <div class="ws-inline">
+            <button type="button" class="tb tb-icon " id="btn-align-left" data-tip="Căn lề trái" aria-label="Căn lề trái"><svg class="ic" aria-hidden="true"><use href="#i-align-left"></use></svg></button>
+            <button type="button" class="tb tb-icon " id="btn-align-center" data-tip="Căn giữa" aria-label="Căn giữa"><svg class="ic" aria-hidden="true"><use href="#i-align-center"></use></svg></button>
+            <button type="button" class="tb tb-icon " id="btn-align-right" data-tip="Căn phải" aria-label="Căn phải"><svg class="ic" aria-hidden="true"><use href="#i-align-right"></use></svg></button>
+        </div>
+        <button type="button" class="tb tb-danger" id="btn-clear-format" data-tip="Xóa định dạng đang chọn" aria-label="Xóa định dạng"><svg class="ic" aria-hidden="true"><use href="#i-remove-formatting"></use></svg><span class="tb-label">Xóa định dạng</span></button>
+    </div>
+    <div class="ws-menu" id="ws-menu-view" role="menu" hidden>
+        <div class="ws-heading">Chiều cao hàng</div>
+        <button type="button" class="ws-item" role="menuitemradio" data-row-mode="auto" aria-checked="false"><strong>Auto</strong><small>Theo nội dung dài nhất</small></button>
+        <button type="button" class="ws-item" role="menuitemradio" data-row-mode="fixed" aria-checked="false"><strong>Fixed</strong><small>Cao bằng nhau, cuộn trong ô</small></button>
+        <button type="button" class="ws-item" role="menuitemradio" data-row-mode="compact" aria-checked="false"><strong>Compact</strong><small>Thu gọn, mở khi bấm vào hàng</small></button>
+        <div class="ws-heading">Độ rộng cột</div>
+        <button type="button" class="tb " id="btn-cols-fit" data-tip="Tự căn độ rộng các cột" aria-label="Tự căn theo nội dung"><svg class="ic" aria-hidden="true"><use href="#i-columns-3"></use></svg><span class="tb-label">Tự căn theo nội dung</span></button>
+        <button type="button" class="tb " id="btn-cols-reset" data-tip="Đặt lại độ rộng mặc định" aria-label="Đặt lại mặc định"><svg class="ic" aria-hidden="true"><use href="#i-rotate-ccw"></use></svg><span class="tb-label">Đặt lại mặc định</span></button>
+    </div>
+
     <div id="toast"></div>
 
     <script>

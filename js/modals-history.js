@@ -67,7 +67,7 @@ async function syncHistoryFromDrive() {
         return;
     }
     
-    if (typeof showToast === 'function') showToast("⏳ Đang đồng bộ Lịch sử từ Google Drive...", "var(--btn-info)");
+    if (typeof showToast === 'function') showToast("Đang đồng bộ Lịch sử từ Google Drive...", "var(--btn-info)");
     
     try {
         const ed = await gdriveLoadHistoryCloud('editor');
@@ -76,7 +76,7 @@ async function syncHistoryFromDrive() {
         if (ed && Array.isArray(ed)) window.appCloudHistory.editor = ed;
         if (mt && Array.isArray(mt)) window.appCloudHistory.meta = mt;
         
-        if (typeof showToast === 'function') showToast("✅ Đã nạp xong Lịch sử từ Google Drive!", "var(--btn-success)");
+        if (typeof showToast === 'function') showToast("Đã nạp xong Lịch sử từ Google Drive!", "var(--btn-success)");
         
         const modal = document.getElementById('modal-history');
         if (modal && modal.classList.contains('show')) {
@@ -107,52 +107,52 @@ function closeHistoryModal() {
 // CÁC HÀM XÓA LỊCH SỬ
 async function deleteHistoryEntry(type, timestamp) {
     type = type || 'editor';
-    if (confirm("🗑️ Bạn có chắc chắn muốn xóa bản sao lưu này không?")) {
+    if (confirm("Bạn có chắc chắn muốn xóa bản sao lưu này không?")) {
         window.appCloudHistory[type] = (window.appCloudHistory[type] || []).filter(item => item.timestamp !== timestamp);
         renderHistoryList(type); 
         
         if (typeof isGDriveConnected === 'function' && isGDriveConnected()) {
-            if (typeof showToast === 'function') showToast("⏳ Đang đồng bộ xóa lên Google Drive...", "var(--btn-info)");
+            if (typeof showToast === 'function') showToast("Đang đồng bộ xóa lên Google Drive...", "var(--btn-info)");
             await gdriveSaveHistoryCloud(type, window.appCloudHistory[type]);
-            if (typeof showToast === 'function') showToast("☁️ Đã xóa và đồng bộ với Google Drive!", "var(--btn-success)");
+            if (typeof showToast === 'function') showToast("Đã xóa và đồng bộ với Google Drive!", "var(--btn-success)");
         } else {
             localStorage.setItem(type === 'editor' ? 'translationHistory' : 'metadataHistory', JSON.stringify(window.appCloudHistory[type]));
-            if (typeof showToast === 'function') showToast("🗑️ Đã xóa bản sao lưu ở máy!", "var(--btn-danger)");
+            if (typeof showToast === 'function') showToast("Đã xóa bản sao lưu ở máy!", "var(--btn-danger)");
         }
     }
 }
 
 async function deleteHistoryByDate(type, dateStr, entriesToDelete) {
     type = type || 'editor';
-    if (confirm(`🗑️ Bạn có muốn XÓA SẠCH toàn bộ lịch sử của ngày "${dateStr}" không?`)) {
+    if (confirm(`Bạn có muốn XÓA SẠCH toàn bộ lịch sử của ngày "${dateStr}" không?`)) {
         const timestampsToDelete = new Set(entriesToDelete.map(e => e.timestamp));
         window.appCloudHistory[type] = (window.appCloudHistory[type] || []).filter(entry => !timestampsToDelete.has(entry.timestamp));
         renderHistoryList(type); 
         
         if (typeof isGDriveConnected === 'function' && isGDriveConnected()) {
-            if (typeof showToast === 'function') showToast("⏳ Đang đồng bộ xóa lên Google Drive...", "var(--btn-info)");
+            if (typeof showToast === 'function') showToast("Đang đồng bộ xóa lên Google Drive...", "var(--btn-info)");
             await gdriveSaveHistoryCloud(type, window.appCloudHistory[type]);
-            if (typeof showToast === 'function') showToast(`☁️ Đã xóa sạch lịch sử ngày ${dateStr} trên Drive!`, "var(--btn-success)");
+            if (typeof showToast === 'function') showToast(`Đã xóa sạch lịch sử ngày ${dateStr} trên Drive!`, "var(--btn-success)");
         } else {
             localStorage.setItem(type === 'editor' ? 'translationHistory' : 'metadataHistory', JSON.stringify(window.appCloudHistory[type]));
-            if (typeof showToast === 'function') showToast(`🗑️ Đã xóa sạch lịch sử ngày ${dateStr}!`, "var(--btn-danger)");
+            if (typeof showToast === 'function') showToast(`Đã xóa sạch lịch sử ngày ${dateStr}!`, "var(--btn-danger)");
         }
     }
 }
 
 async function deleteAllHistory(type) {
     type = type || 'editor';
-    if (confirm("⚠️ NGUY HIỂM: Xóa SẠCH TOÀN BỘ lịch sử hiện có? Hành động này không thể hoàn tác!")) {
+    if (confirm("NGUY HIỂM: Xóa SẠCH TOÀN BỘ lịch sử hiện có? Hành động này không thể hoàn tác!")) {
         window.appCloudHistory[type] = [];
         renderHistoryList(type); 
         
         if (typeof isGDriveConnected === 'function' && isGDriveConnected()) {
-            if (typeof showToast === 'function') showToast("⏳ Đang dọn sạch lịch sử trên Google Drive...", "var(--btn-info)");
+            if (typeof showToast === 'function') showToast("Đang dọn sạch lịch sử trên Google Drive...", "var(--btn-info)");
             await gdriveSaveHistoryCloud(type, []);
-            if (typeof showToast === 'function') showToast("☁️ Đã dọn sạch toàn bộ lịch sử trên Drive!", "var(--btn-success)");
+            if (typeof showToast === 'function') showToast("Đã dọn sạch toàn bộ lịch sử trên Drive!", "var(--btn-success)");
         } else {
             localStorage.setItem(type === 'editor' ? 'translationHistory' : 'metadataHistory', "[]");
-            if (typeof showToast === 'function') showToast("🗑️ Đã dọn sạch toàn bộ lịch sử ở máy!", "var(--btn-danger)");
+            if (typeof showToast === 'function') showToast("Đã dọn sạch toàn bộ lịch sử ở máy!", "var(--btn-danger)");
         }
     }
 }
@@ -171,15 +171,15 @@ function renderHistoryList(type) {
     const isDrive = (typeof isGDriveConnected === 'function' && isGDriveConnected());
     
     if (type === 'editor') {
-        if (modalTitle) modalTitle.innerHTML = '🕒 Lịch sử sửa đổi (Dịch thuật)';
+        if (modalTitle) modalTitle.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-history></use></svg> Lịch sử sửa đổi (Dịch thuật)';
         if (modalDesc) modalDesc.innerHTML = isDrive 
-            ? '☁️ <strong>Lịch sử đang được lưu trữ an toàn trên Google Drive. Mọi thao tác xóa đều đồng bộ ngay lập tức!</strong>' 
-            : '🟡 <strong>Đang lưu tạm ở máy.</strong> Hãy kết nối Google Drive để giải phóng bộ nhớ.';
+            ? '<svg class=ic aria-hidden=true><use href=#i-cloud></use></svg> <strong>Lịch sử đang được lưu trữ an toàn trên Google Drive. Mọi thao tác xóa đều đồng bộ ngay lập tức!</strong>' 
+            : '<strong>Đang lưu tạm ở máy.</strong> Hãy kết nối Google Drive để giải phóng bộ nhớ.';
     } else {
-        if (modalTitle) modalTitle.innerHTML = '🕒 Lịch sử sửa đổi (Thông tin truyện)';
+        if (modalTitle) modalTitle.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-history></use></svg> Lịch sử sửa đổi (Thông tin truyện)';
         if (modalDesc) modalDesc.innerHTML = isDrive 
-            ? '☁️ <strong>Lịch sử đang được lưu trữ an toàn trên Google Drive. Mọi thao tác xóa đều đồng bộ ngay lập tức!</strong>' 
-            : '🟡 <strong>Đang lưu tạm ở máy.</strong> Hãy kết nối Google Drive để giải phóng bộ nhớ.';
+            ? '<svg class=ic aria-hidden=true><use href=#i-cloud></use></svg> <strong>Lịch sử đang được lưu trữ an toàn trên Google Drive. Mọi thao tác xóa đều đồng bộ ngay lập tức!</strong>' 
+            : '<strong>Đang lưu tạm ở máy.</strong> Hãy kết nối Google Drive để giải phóng bộ nhớ.';
     }
 
     if (modalActions) {
@@ -190,7 +190,7 @@ function renderHistoryList(type) {
             const btnSync = document.createElement('button');
             btnSync.id = 'btn-sync-history-gdrive';
             btnSync.className = 'btn-tool';
-            btnSync.innerHTML = '🔄 Đồng bộ ngay từ Drive';
+            btnSync.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-refresh-cw></use></svg> Đồng bộ ngay từ Drive';
             btnSync.style.marginRight = 'auto';
             btnSync.style.background = '#10b981';
             btnSync.onclick = () => syncHistoryFromDrive();
@@ -201,7 +201,7 @@ function renderHistoryList(type) {
             const btnDelAll = document.createElement('button');
             btnDelAll.id = 'btn-delete-all-history';
             btnDelAll.className = 'btn-danger';
-            btnDelAll.innerHTML = '🗑️ Xóa tất cả lịch sử';
+            btnDelAll.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg> Xóa tất cả lịch sử';
             if (!isDrive) btnDelAll.style.marginRight = 'auto';
             btnDelAll.onclick = () => deleteAllHistory(type);
             modalActions.insertBefore(btnDelAll, modalActions.firstChild);
@@ -236,11 +236,11 @@ function renderHistoryList(type) {
 
         const summaryEl = document.createElement('summary');
         summaryEl.className = 'history-date-header';
-        summaryEl.innerHTML = `📅 ${dateStr} <span style="font-size:0.8rem; font-weight:normal; color:gray; flex-grow:1;">(${entries.length} bản lưu)</span>`;
+        summaryEl.innerHTML = `<svg class=ic aria-hidden=true><use href=#i-calendar></use></svg> ${dateStr} <span style="font-size:0.8rem; font-weight:normal; color:gray; flex-grow:1;">(${entries.length} bản lưu)</span>`;
         
         const delDateBtn = document.createElement('button');
         delDateBtn.className = 'btn-danger';
-        delDateBtn.innerHTML = '🗑️ Xóa ngày này';
+        delDateBtn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg> Xóa ngày này';
         delDateBtn.style.padding = '3px 8px';
         delDateBtn.style.fontSize = '0.75rem';
         delDateBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); deleteHistoryByDate(type, dateStr, entries); };
@@ -276,14 +276,14 @@ function renderHistoryList(type) {
                         }
                         if (typeof renderTable === 'function') renderTable();
                         pushToCloudHistory('editor', entry.data);
-                        if (typeof showToast === 'function') showToast('🕒 Khôi phục bản dịch thành công!', 'var(--btn-success)');
+                        if (typeof showToast === 'function') showToast('Khôi phục bản dịch thành công!', 'var(--btn-success)');
                     } else {
                         if (typeof metadata !== 'undefined') {
                             metadata = JSON.parse(JSON.stringify(entry.data));
                         }
                         if (typeof renderMetadata === 'function') renderMetadata();
                         pushToCloudHistory('meta', entry.data);
-                        if (typeof showToast === 'function') showToast('🕒 Khôi phục thông tin truyện thành công!', 'var(--btn-success)');
+                        if (typeof showToast === 'function') showToast('Khôi phục thông tin truyện thành công!', 'var(--btn-success)');
                     }
                     document.getElementById('modal-history')?.classList.remove('show');
                 }
@@ -319,7 +319,7 @@ function renderNameQTFileList() {
     const pullDriveDiv = document.createElement('div');
     pullDriveDiv.style.marginBottom = '12px';
     pullDriveDiv.style.textAlign = 'right';
-    pullDriveDiv.innerHTML = `<button id="btn-pull-gdrive-nameqt" class="btn-tool" style="background:#059669; color:white; border-radius:8px; padding:6px 14px; font-weight:600; cursor:pointer; box-shadow:0 2px 6px rgba(5,150,105,0.3);">📥 Tải Name QT từ Google Drive về máy</button>`;
+    pullDriveDiv.innerHTML = `<button id="btn-pull-gdrive-nameqt" class="btn-tool" style="background:#059669; color:white; border-radius:8px; padding:6px 14px; font-weight:600; cursor:pointer; box-shadow:0 2px 6px rgba(5,150,105,0.3);"><svg class=ic aria-hidden=true><use href=#i-download></use></svg> Tải Name QT từ Google Drive về máy</button>`;
     listContainer.appendChild(pullDriveDiv);
 
     if (files.length === 0) {
@@ -338,13 +338,13 @@ function renderNameQTFileList() {
 
             item.innerHTML = `
                 <div class="nameqt-file-info">
-                    <span class="nameqt-file-name">📄 ${escapeHTML(file.fileName || 'Name_QT.txt')}</span>
+                    <span class="nameqt-file-name"><svg class=ic aria-hidden=true><use href=#i-file-text></use></svg> ${escapeHTML(file.fileName || 'Name_QT.txt')}</span>
                     <span class="nameqt-file-meta">${(file.count || 0).toLocaleString('vi-VN')} từ • Sửa lần cuối: ${dateStr}</span>
                 </div>
                 <div class="nameqt-file-actions">
-                    <button class="btn-tool btn-xs btn-push-gdrive-file" data-id="${file.id}" title="Lưu file này lên Google Drive" style="background:#059669; color:white;">☁️ Lên Drive</button>
-                    <button class="btn-tool btn-xs btn-edit-file" data-id="${file.id}" title="Chỉnh sửa file này">✏️ Sửa</button>
-                    <button class="btn-danger btn-xs btn-del-file" data-id="${file.id}" title="Xóa file này">🗑️ Xóa</button>
+                    <button class="btn-tool btn-xs btn-push-gdrive-file" data-id="${file.id}" title="Lưu file này lên Google Drive" style="background:#059669; color:white;"><svg class=ic aria-hidden=true><use href=#i-cloud></use></svg> Lên Drive</button>
+                    <button class="btn-tool btn-xs btn-edit-file" data-id="${file.id}" title="Chỉnh sửa file này"><svg class=ic aria-hidden=true><use href=#i-pencil></use></svg> Sửa</button>
+                    <button class="btn-danger btn-xs btn-del-file" data-id="${file.id}" title="Xóa file này"><svg class=ic aria-hidden=true><use href=#i-trash-2></use></svg> Xóa</button>
                 </div>
             `;
             listContainer.appendChild(item);
@@ -379,7 +379,7 @@ function renderNameQTFileList() {
             if (file && confirm(`Bạn có chắc chắn muốn XÓA file Name "${file.fileName}"?`)) {
                 await nameQTEngine.removeFile(id);
                 if (editingFileId === id) cancelEditingFile();
-                if (typeof showToast === 'function') showToast(`🗑️ Đã xóa file "${file.fileName}"!`, 'var(--btn-danger)');
+                if (typeof showToast === 'function') showToast(`Đã xóa file "${file.fileName}"!`, 'var(--btn-danger)');
                 updateNameQTModalUI();
                 if (typeof refreshAllQT === 'function') refreshAllQT(false);
             }
@@ -400,7 +400,7 @@ function startEditingFile(fileId) {
     if (textInput) textInput.value = file.content || '';
     if (fileNameInput) { fileNameInput.value = file.fileName || ''; fileNameInput.style.display = 'block'; }
     if (cancelBtn) cancelBtn.style.display = 'inline-flex';
-    if (updateBtn) updateBtn.innerHTML = '💾 Lưu sửa đổi File';
+    if (updateBtn) updateBtn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-save></use></svg> Lưu sửa đổi File';
 
     renderNameQTFileList();
 }
@@ -415,7 +415,7 @@ function cancelEditingFile() {
     if (textInput) textInput.value = '';
     if (fileNameInput) { fileNameInput.value = ''; fileNameInput.style.display = 'none'; }
     if (cancelBtn) cancelBtn.style.display = 'none';
-    if (updateBtn) updateBtn.innerHTML = '✔️ Cập nhật Name QT';
+    if (updateBtn) updateBtn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-check></use></svg> Cập nhật Name QT';
 
     renderNameQTFileList();
 }
@@ -453,7 +453,7 @@ function initNameQTModalEvents() {
         let customFileName = document.getElementById('nameqt-filename-input')?.value.trim();
 
         if (!file && !rawText) { 
-            if (typeof showToast === 'function') showToast('⚠️ Vui lòng chọn file .txt hoặc dán nội dung Name!', 'var(--btn-warning)'); 
+            if (typeof showToast === 'function') showToast('Vui lòng chọn file .txt hoặc dán nội dung Name!', 'var(--btn-warning)'); 
             return; 
         }
 
@@ -489,7 +489,7 @@ function initNameQTModalEvents() {
                 if (userAgreed) {
                     nameToUse = candidateFileName;
                 } else {
-                    if (typeof showToast === 'function') showToast(`⚠️ Đã hủy thao tác để giữ nguyên dữ liệu gốc!`, 'var(--btn-warning)');
+                    if (typeof showToast === 'function') showToast(`Đã hủy thao tác để giữ nguyên dữ liệu gốc!`, 'var(--btn-warning)');
                     return; 
                 }
             }
@@ -515,7 +515,7 @@ function initNameQTModalEvents() {
         }
 
         function finishUpdate() {
-            if (typeof showToast === 'function') showToast(`✅ Đã lưu thành công ${updatedCount.toLocaleString('vi-VN')} từ vào file "${nameToUse}"!`, 'var(--btn-success)');
+            if (typeof showToast === 'function') showToast(`Đã lưu thành công ${updatedCount.toLocaleString('vi-VN')} từ vào file "${nameToUse}"!`, 'var(--btn-success)');
             cancelEditingFile(); 
             updateNameQTModalUI();
             if (typeof refreshAllQT === 'function') refreshAllQT(false);
@@ -524,9 +524,9 @@ function initNameQTModalEvents() {
     });
 
     document.getElementById('btn-reset-nameqt')?.addEventListener('click', async () => {
-        if (confirm("⚠️ Bạn có chắc chắn muốn XÓA TOÀN BỘ tất cả các file Name QT khỏi bộ nhớ không?")) {
+        if (confirm("Bạn có chắc chắn muốn XÓA TOÀN BỘ tất cả các file Name QT khỏi bộ nhớ không?")) {
             if (typeof nameQTEngine !== 'undefined') await nameQTEngine.clearStorage();
-            if (typeof showToast === 'function') showToast('🗑️ Đã xóa sạch toàn bộ từ điển Name QT!', 'var(--btn-danger)');
+            if (typeof showToast === 'function') showToast('Đã xóa sạch toàn bộ từ điển Name QT!', 'var(--btn-danger)');
             cancelEditingFile(); updateNameQTModalUI();
             if (typeof refreshAllQT === 'function') refreshAllQT(true);
             document.getElementById('modal-nameqt')?.classList.remove('show');

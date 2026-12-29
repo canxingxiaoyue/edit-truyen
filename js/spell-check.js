@@ -112,7 +112,7 @@
     }
     function savePersonal() {
         try { localStorage.setItem(PERSONAL_KEY, JSON.stringify(personal)); }
-        catch (e) { toast('⚠️ Không lưu được từ điển cá nhân (bộ nhớ trình duyệt đầy?)'); }
+        catch (e) { toast('Không lưu được từ điển cá nhân (bộ nhớ trình duyệt đầy?)'); }
         personalSet = new Set(personal.flatMap(syllablesOf));
     }
     function addPersonal(entry) {
@@ -504,7 +504,7 @@
         };
         state.suggestions.forEach((s, i) => option(s, i));
         if (!state.suggestions.length) popup.appendChild(element('div', 'spell-empty', 'Không có gợi ý phù hợp'));
-        option('➕ Thêm vào từ điển', state.suggestions.length, 'spell-add');
+        option('Thêm vào từ điển', state.suggestions.length, 'spell-add');
         option('Bỏ qua lần này', state.suggestions.length + 1, 'spell-ignore');
 
         popup.appendChild(element('div', 'spell-hint',
@@ -762,7 +762,7 @@
                 const added = list.filter(x => typeof x === 'string').filter(addPersonal).length;
                 toast(`Đã nhập thêm ${added} từ`);
             } catch (e) {
-                toast('⚠️ Tệp không đúng định dạng');
+                toast('Tệp không đúng định dạng');
             }
             file.value = '';
             renderWordList();

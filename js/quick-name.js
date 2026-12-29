@@ -191,7 +191,7 @@ function initQuickNameEvents() {
         quickBtn.style.display = 'none';
         document.body.appendChild(quickBtn);
     }
-    quickBtn.innerHTML = '➕ Thêm từ';
+    quickBtn.innerHTML = '<svg class=ic aria-hidden=true><use href=#i-plus></use></svg> Thêm từ';
 
     // BẢO VỆ VÙNG CHỌN: Không làm mất vùng bôi đen khi click nút nổi
     quickBtn.addEventListener('mousedown', (e) => {
@@ -207,7 +207,7 @@ function initQuickNameEvents() {
 
     // Cập nhật nhãn nút lưu chính xác
     if (saveBtn) {
-        saveBtn.innerHTML = `<span>✔</span> Thay Name & Lưu file ${TARGET_PRIORITY_FILE}`;
+        saveBtn.innerHTML = `<span><svg class=ic aria-hidden=true><use href=#i-check></use></svg></span> Thay Name & Lưu file ${TARGET_PRIORITY_FILE}`;
     }
 
     // 1. TỰ ĐỘNG CẬP NHẬT Ô HÁN VIỆT VÀ GỢI Ý NAME KHI NGƯỜI DÙNG TỰ GÕ Ô CHINESE
@@ -455,7 +455,7 @@ function initQuickNameEvents() {
 
         if (!cn || !vi) {
             if (typeof showToast === 'function') {
-                showToast('⚠️ Vui lòng nhập đầy đủ tiếng Trung và Name tiếng Việt!', 'var(--btn-warning)');
+                showToast('Vui lòng nhập đầy đủ tiếng Trung và Name tiếng Việt!', 'var(--btn-warning)');
             }
             return;
         }
@@ -471,11 +471,11 @@ function initQuickNameEvents() {
                     }
                 } else if (res.status === 'updated') {
                     if (typeof showToast === 'function') {
-                        showToast(`✅ Đã cập nhật nghĩa trong "${TARGET_PRIORITY_FILE}": "${cn}" = "${vi}"`, 'var(--btn-success)');
+                        showToast(`Đã cập nhật nghĩa trong "${TARGET_PRIORITY_FILE}": "${cn}" = "${vi}"`, 'var(--btn-success)');
                     }
                 } else {
                     if (typeof showToast === 'function') {
-                        showToast(`✅ Đã thêm mới vào "${TARGET_PRIORITY_FILE}": "${cn}" = "${vi}"`, 'var(--btn-success)');
+                        showToast(`Đã thêm mới vào "${TARGET_PRIORITY_FILE}": "${cn}" = "${vi}"`, 'var(--btn-success)');
                     }
                 }
 
@@ -524,7 +524,7 @@ function initQuickNameEvents() {
                 await nameQTEngine.addOrUpdateFile(TARGET_PRIORITY_FILE, newContent, fileId);
             }
             if (typeof showToast === 'function') {
-                showToast(`✅ Đã lưu "${cn}" = "${vi}" vào ${TARGET_PRIORITY_FILE}!`, 'var(--btn-success)');
+                showToast(`Đã lưu "${cn}" = "${vi}" vào ${TARGET_PRIORITY_FILE}!`, 'var(--btn-success)');
             }
         } else {
             if (typeof showToast === 'function') {

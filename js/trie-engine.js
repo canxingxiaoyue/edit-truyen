@@ -403,14 +403,14 @@ class FastNameQTEngine {
         const fileObj = this.files.find(f => f.id === fileId);
         if (!fileObj) return;
 
-        if (typeof showToast === 'function') showToast(`⏳ Đang lưu file "${fileObj.fileName}" lên Google Drive...`, 'var(--btn-info)');
+        if (typeof showToast === 'function') showToast(`Đang lưu file "${fileObj.fileName}" lên Google Drive...`, 'var(--btn-info)');
         
         if (typeof gdriveSaveNameQTFile === 'function') {
             const ok = await gdriveSaveNameQTFile(fileObj);
             if (ok) {
-                if (typeof showToast === 'function') showToast(`☁️ Đã lưu file "${fileObj.fileName}" lên Google Drive!`, 'var(--btn-success)');
+                if (typeof showToast === 'function') showToast(`Đã lưu file "${fileObj.fileName}" lên Google Drive!`, 'var(--btn-success)');
             } else {
-                if (typeof showToast === 'function') showToast(`⚠️ Không thể lưu file lên Google Drive!`, 'var(--btn-warning)');
+                if (typeof showToast === 'function') showToast(`Không thể lưu file lên Google Drive!`, 'var(--btn-warning)');
             }
         }
     }
@@ -421,13 +421,13 @@ class FastNameQTEngine {
             return;
         }
 
-        if (typeof showToast === 'function') showToast("⏳ Đang tải toàn bộ Name QT từ Google Drive về máy...", "var(--btn-info)");
+        if (typeof showToast === 'function') showToast("Đang tải toàn bộ Name QT từ Google Drive về máy...", "var(--btn-info)");
         
         if (typeof gdriveListNameQTFiles !== 'function') return;
         const cloudFiles = await gdriveListNameQTFiles();
 
         if (!cloudFiles || cloudFiles.length === 0) {
-            if (typeof showToast === 'function') showToast("⚠️ Thư mục Google Drive chưa có file Name QT nào!", "var(--btn-warning)");
+            if (typeof showToast === 'function') showToast("Thư mục Google Drive chưa có file Name QT nào!", "var(--btn-warning)");
             return;
         }
 
@@ -447,7 +447,7 @@ class FastNameQTEngine {
         this.rebuildCombinedDict();
         if (typeof updateNameQTModalUI === 'function') updateNameQTModalUI();
         if (typeof refreshAllQT === 'function') refreshAllQT(false);
-        if (typeof showToast === 'function') showToast(`✅ Đã nạp thành công ${importedCount} file Name QT từ Drive về máy!`, "var(--btn-success)");
+        if (typeof showToast === 'function') showToast(`Đã nạp thành công ${importedCount} file Name QT từ Drive về máy!`, "var(--btn-success)");
     }
 
     // =========================================================================

@@ -76,21 +76,21 @@ function updateCloudStatusUI(status = 'synced') {
 
     if (!navigator.onLine) {
         badge.classList.add('offline');
-        text.innerText = '🔴 Offline (Lưu tạm)';
+        text.innerText = 'Offline (Lưu tạm)';
         badge.title = 'Đang ngoại tuyến. Dữ liệu sẽ tự đồng bộ khi có mạng.';
         return;
     }
 
     if (status === 'saving') {
         badge.classList.add('saving');
-        text.innerText = '🟡 Đang lưu Cloud...';
+        text.innerText = 'Đang lưu Cloud...';
     } else if (status === 'synced') {
         badge.classList.add('synced');
-        text.innerText = '🟢 Cloud Synced';
+        text.innerText = 'Cloud Synced';
         badge.title = 'Dữ liệu đã được bảo vệ trên Cloud.';
     } else if (status === 'error') {
         badge.classList.add('offline');
-        text.innerText = '⚠️ Lỗi đồng bộ';
+        text.innerText = 'Lỗi đồng bộ';
     }
 }
 
@@ -191,7 +191,7 @@ function subscribeToCloudChapter(projectId, chapterId) {
 
             if (typeof renderTable === 'function') renderTable();
 
-            showToast("⚡ Dữ liệu vừa được đồng bộ từ Cloud!", "var(--btn-info)");
+            showToast("Dữ liệu vừa được đồng bộ từ Cloud!", "var(--btn-info)");
             
             setTimeout(() => { isApplyingRemoteChange = false; }, 500);
         }

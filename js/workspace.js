@@ -5,7 +5,7 @@
 (() => {
     const WIDTH_KEY = 'ws_col_widths';
     const MODE_KEY = 'ws_row_mode';
-    const MIN_W = 110, MAX_W = 900, BATCH_W = 45;
+    const MIN_W = 60, BATCH_W = 45;
     const $ = id => document.getElementById(id);
     const store = {
         get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -24,13 +24,11 @@
             return w && columns.every(c => Number.isFinite(w[c])) ? w : null;
         } catch (e) { return null; }
     }
+    // Độ rộng được lưu như tỉ lệ, nên bảng luôn vừa khung dù phóng to hay thu nhỏ
     function applyWidths() {
         const custom = widths && isDesktop();
-        headers().forEach(th => { th.style.width = custom ? widths[th.dataset.wscol] + 'px' : ''; });
-        const extra = batchOn() ? BATCH_W : 0;
-        const total = custom ? columns.reduce((s, c) => s + widths[c], extra) + 'px' : '';
-        table.style.width = total;
-        table.style.minWidth = total;
+        const total = custom ? columns.reduce((s, c) => s + widths[c], 0) : 0;
+        headers().forEach(th => { th.style.width = custom ? (widths[th.dataset.wscol] * 100 / total).toFixed(3) + '%' : ''; });
         measure();
     }
     function measure() {
@@ -47,10 +45,15 @@
         headers().forEach(th => { w[th.dataset.wscol] = Math.round(th.offsetWidth); });
         return w;
     }
-    const clamp = v => Math.round(Math.min(MAX_W, Math.max(MIN_W, v)));
+    // Cột kéo rộng ra thì cột bên cạnh hẹp lại, tổng bề ngang không đổi
     function setWidth(col, value, save) {
-        if (!widths) widths = snapshot();
-        widths[col] = clamp(value);
+        const w = snapshot();
+        const i = columns.indexOf(col);
+        const next = columns[i + 1] || columns[i - 1];
+        const pair = w[col] + w[next];
+        w[col] = Math.round(Math.max(MIN_W, Math.min(pair - MIN_W, value)));
+        w[next] = pair - w[col];
+        widths = w;
         applyWidths();
         if (save) store.set(WIDTH_KEY, JSON.stringify(widths));
     }
@@ -82,7 +85,7 @@
         // Chia bề rộng khung theo tỉ lệ nội dung để thấy đủ 6 cột; cột không nhỏ hơn MIN_W
         const room = container.clientWidth - (batchOn() ? BATCH_W : 0);
         const sum = columns.reduce((s, c) => s + w[c], 0);
-        columns.forEach(c => { w[c] = clamp(Math.floor(w[c] * room / sum)); });
+        columns.forEach(c => { w[c] = Math.max(MIN_W, Math.floor(w[c] * room / sum)); });
         widths = w;
         applyWidths();
         store.set(WIDTH_KEY, JSON.stringify(widths));
@@ -214,17 +217,28 @@
         if (!el || !tbody.contains(el)) return null;
         const tr = el.closest('tr');
         return {
-            rowId: data[tr.dataset.index]?.id, index: Number(tr.dataset.index),
+            rowId: active?.rowId,
             col: el.closest('td').dataset.col, fnId: el.dataset.fnId || null, offset: caretOffset(el)
         };
     }
     function restoreFocus(memo) {
         if (!memo) return;
-        let index = data.findIndex(r => r.id === memo.rowId);
-        if (index < 0) index = Math.min(memo.index, data.length - 1);
+        const index = data.findIndex(r => r.id === memo.rowId); // hàng không còn thì không chọn hàng khác thay
         const td = tbody.rows[index]?.querySelector(`td[data-col="${memo.col}"]`);
         const el = td && ((memo.fnId && td.querySelector(`.fn-note-editor[data-fn-id="${memo.fnId}"]`)) || td.querySelector('.cell-content'));
         if (el) placeCaret(el, memo.offset);
+    }
+
+    // Hàng/ô đang chọn được nhớ theo id, nên không lệch khi thêm, xóa hàng hay mở dự án khác
+    let active = null;
+    function syncActiveIndex() {
+        if (!active) { currentRowIndex = -1; return; }
+        currentRowIndex = data.findIndex(r => r.id === active.rowId);
+        if (currentRowIndex < 0) active = null;
+        selectedRowIndices = currentRowIndex < 0 ? [] : [currentRowIndex];
+    }
+    function showActiveCell() {
+        if (active) tbody.rows[currentRowIndex]?.querySelector(`td[data-col="${active.col}"]`)?.classList.add('ws-selected');
     }
 
     // Bọc các hàm vẽ lại có sẵn: giữ vị trí cuộn, con trỏ, trạng thái thu gọn
@@ -233,12 +247,14 @@
         window.renderTable = function (...args) {
             const x = container.scrollLeft, y = container.scrollTop;
             const memo = rememberFocus();
+            syncActiveIndex();
             const result = render.apply(this, args);
             markAllClipped();
             applyWidths();
             container.scrollLeft = x;
             container.scrollTop = y;
             restoreFocus(memo);
+            showActiveCell();
             return result;
         };
         const batch = window.toggleBatchDeleteMode;
@@ -270,6 +286,7 @@
             if (!td) return;
             tbody.querySelectorAll('.ws-selected, .ws-editing').forEach(el => el.classList.remove('ws-selected', 'ws-editing'));
             td.classList.add('ws-selected');
+            active = { rowId: data[td.parentElement.dataset.index]?.id, col: td.dataset.col };
             openRow(td.parentElement);
         });
         tbody.addEventListener('input', e => e.target.closest('td[data-col]')?.classList.add('ws-editing'));

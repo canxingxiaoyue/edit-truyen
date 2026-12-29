@@ -130,4 +130,32 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.altKey || ((e.ctrlKey || e.metaKey) && ['z', 'y', 's', 'h'].includes(k))) e.preventDefault();
         e.stopImmediatePropagation();
     }, true);
+
+    // Nhớ màn hình đang xem để tải lại trang vẫn ở chỗ cũ
+    const KEY = 'viewState';
+    const table = () => document.getElementById('table-container');
+    const max = el => Math.max(1, el.scrollHeight - el.clientHeight);
+    window.addEventListener('pagehide', () => {
+        try {
+            sessionStorage.setItem(KEY, JSON.stringify({
+                reading: !view.hidden,
+                read: scroller.scrollTop / max(scroller),
+                table: table()?.scrollTop || 0,
+                win: window.scrollY
+            }));
+        } catch (e) {}
+    });
+    window.addEventListener('load', () => setTimeout(() => {
+        let st;
+        try { st = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
+        if (!st) return;
+        if (table()) table().scrollTop = st.table;
+        window.scrollTo(0, st.win);
+        if (!st.reading) return;
+        open();
+        scroller.style.scrollBehavior = 'auto';
+        scroller.scrollTop = st.read * max(scroller);
+        scroller.style.scrollBehavior = '';
+        progress();
+    }, 100));
 });

@@ -11,3 +11,7 @@
 .rv-page h2 { font-size: 1.1em; margin-top: 2.5em; border-top: 1px solid var(--border-color); padding-top: 1em; color: inherit; }
 .rv-para { white-space: pre-wrap; margin-bottom: 1em; content-visibility: auto; contain-intrinsic-size: auto 4em; }
 .rv-note { white-space: pre-wrap; font-size: .85em; margin-bottom: .5em; }
+
+/* Riêng theme Mây Lam Ngọc: nền đọc xanh ngọc trầm, chuyển sắc nhẹ */
+body[data-current-theme="aqua"] #reading-view { background: linear-gradient(180deg, #d3e0dd 0%, #c8d9d6 50%, #bfd2cf 100%); }
+body[data-current-theme="aqua"] .rv-page { color: #213a3d; }

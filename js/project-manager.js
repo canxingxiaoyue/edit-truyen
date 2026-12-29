@@ -942,10 +942,11 @@ function calculateStorageMetrics() {
         const countText = `Tổng truyện: <strong>${localStoriesCache.length}</strong> • Tổng chương: <strong>${chapterCount}</strong>`;
 
         if (isDrive) {
-            summaryEl.innerHTML = `☁️ Trạng thái: <strong><span style="color:#059669;">🟢 Đã kết nối Google Drive (15 GB)</span></strong> • ${countText} • <button id="btn-open-gdrive-auth" type="button" class="btn-xs btn-tool" style="cursor:pointer; margin-left:6px;">🌿 Quản lý Drive</button>`;
+            summaryEl.innerHTML = `☁️ Trạng thái: <strong><span style="color:#059669;">🟢 Đã kết nối Google Drive</span></strong> • <span data-gdrive-account>Đang lấy tài khoản...</span> • ${countText} • <button id="btn-open-gdrive-auth" type="button" class="btn-xs btn-tool" style="cursor:pointer; margin-left:6px;">🌿 Quản lý Drive</button>`;
         } else {
             summaryEl.innerHTML = `☁️ Trạng thái: <strong><span style="color:#d97706;">🟡 Lưu ở máy tính</span></strong> • ${countText} • <button id="btn-open-gdrive-auth" type="button" class="btn-xs btn-sage-gdrive-login" style="margin-left:8px; cursor:pointer; font-weight:600;">🌿 Kết nối Google Drive</button>`;
         }
+        if (isDrive && typeof showDriveAccount === 'function') showDriveAccount();
     }
 }
 

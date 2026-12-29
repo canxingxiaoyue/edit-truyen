@@ -192,6 +192,47 @@ function closeGDriveModal() {
     document.getElementById('modal-gdrive-auth')?.classList.remove('show');
 }
 
+// Thông tin tài khoản và dung lượng Drive đang đăng nhập (nhớ tạm 60 giây)
+let driveAccountCache = null;
+
+async function fetchDriveAccount() {
+    const token = await getValidToken();
+    if (!token) return null;
+    if (driveAccountCache && driveAccountCache.token === token && Date.now() - driveAccountCache.at < 60000) {
+        return driveAccountCache.info;
+    }
+    try {
+        const res = await fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress),storageQuota(limit,usage)', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) return null;
+        const body = await res.json();
+        const info = {
+            email: body.user?.emailAddress || '',
+            usage: Number(body.storageQuota?.usage) || 0,
+            limit: Number(body.storageQuota?.limit) || 0
+        };
+        driveAccountCache = { token, at: Date.now(), info };
+        return info;
+    } catch (e) {
+        return null;
+    }
+}
+
+// Điền "email • đã dùng X MB" vào mọi chỗ có thuộc tính data-gdrive-account
+async function showDriveAccount() {
+    if (!isGDriveConnected()) return;
+    const info = await fetchDriveAccount();
+    let text = 'Chưa lấy được thông tin tài khoản';
+    if (info) {
+        const mb = (info.usage / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+        const total = info.limit ? ` / ${(info.limit / 1073741824).toLocaleString('vi-VN', { maximumFractionDigits: 0 })} GB` : '';
+        text = `👤 ${info.email} • Đã dùng ${mb} MB${total}`;
+    }
+    document.querySelectorAll('[data-gdrive-account]').forEach(el => { el.textContent = text; });
+}
+window.showDriveAccount = showDriveAccount;
+
 function updateGDriveModalUI() {
     const statusBox = document.getElementById('gdrive-status-box');
     const loginBtn = document.getElementById('btn-login-gdrive');
@@ -199,7 +240,8 @@ function updateGDriveModalUI() {
     const connected = isGDriveConnected();
 
     if (connected) {
-        if (statusBox) statusBox.innerHTML = `Trạng thái: <strong><span style="color:#059669;">🟢 Đã kết nối Google Drive (15 GB Miễn phí)</span></strong>`;
+        if (statusBox) statusBox.innerHTML = `Trạng thái: <strong><span style="color:#059669;">🟢 Đã kết nối Google Drive</span></strong><div data-gdrive-account>Đang lấy thông tin tài khoản...</div>`;
+        showDriveAccount();
         if (loginBtn) loginBtn.innerHTML = '🌿 Đổi tài khoản khác';
         if (logoutBtn) logoutBtn.style.display = 'inline-block';
     } else {

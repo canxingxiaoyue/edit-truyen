@@ -21,4 +21,4 @@ body[data-current-theme="aqua"] #reading-view {
 }
 body[data-current-theme="aqua"] .rv-page { color: #163f49; }
 
-.rv-para:focus { outline: 1px dashed var(--border-color); outline-offset: 6px; border-radius: 2px; }
+.rv-para:focus { outline: none; }

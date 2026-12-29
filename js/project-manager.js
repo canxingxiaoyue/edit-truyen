@@ -939,8 +939,13 @@ function calculateStorageMetrics() {
     if (summaryEl) {
         const isDrive = isDriveOn();
         const chapterCount = localSavedProjectsCache.filter(p => p.type !== PROJECT_TYPE_INFO).length;
+        const totalBytes = localSavedProjectsCache.reduce((sum, p) => sum + (p.size || 0), 0);
+        const totalSize = totalBytes >= 1048576
+            ? (totalBytes / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' MB'
+            : (totalBytes / 1024).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' KB';
         const stats = `<div class="pm-stat"><strong>${localStoriesCache.length}</strong><span>truyện</span></div>`
-            + `<div class="pm-stat"><strong>${chapterCount}</strong><span>chương</span></div>`;
+            + `<div class="pm-stat"><strong>${chapterCount}</strong><span>chương</span></div>`
+            + `<div class="pm-stat" title="Tổng dung lượng tất cả truyện"><strong>${totalSize}</strong><span>tổng dung lượng</span></div>`;
 
         if (isDrive) {
             summaryEl.innerHTML = `<div class="pm-account">

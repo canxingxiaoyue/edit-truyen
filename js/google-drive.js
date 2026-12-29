@@ -230,6 +230,19 @@ async function showDriveAccount() {
         text = `👤 ${info.email} • Đã dùng ${mb} MB${total}`;
     }
     document.querySelectorAll('[data-gdrive-account]').forEach(el => { el.textContent = text; });
+
+    const fmt = (bytes, unit) => (bytes / unit).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+    const set = (selector, apply) => document.querySelectorAll(selector).forEach(apply);
+    set('[data-gd-email]', el => { el.textContent = info ? info.email : 'Chưa lấy được thông tin tài khoản'; });
+    if (!info) return;
+    set('[data-gd-usage]', el => {
+        el.textContent = 'Google Drive • đã dùng ' + fmt(info.usage, 1073741824) + ' GB'
+            + (info.limit ? ' / ' + fmt(info.limit, 1073741824) + ' GB' : '');
+        el.title = fmt(info.usage, 1048576) + ' MB';
+    });
+    set('[data-gd-bar]', el => {
+        el.style.width = info.limit ? Math.min(100, Math.max(1, info.usage / info.limit * 100)) + '%' : '0';
+    });
 }
 window.showDriveAccount = showDriveAccount;
 

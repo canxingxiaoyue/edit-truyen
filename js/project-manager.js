@@ -939,12 +939,22 @@ function calculateStorageMetrics() {
     if (summaryEl) {
         const isDrive = isDriveOn();
         const chapterCount = localSavedProjectsCache.filter(p => p.type !== PROJECT_TYPE_INFO).length;
-        const countText = `Tổng truyện: <strong>${localStoriesCache.length}</strong> • Tổng chương: <strong>${chapterCount}</strong>`;
+        const stats = `<div class="pm-stat"><strong>${localStoriesCache.length}</strong><span>truyện</span></div>`
+            + `<div class="pm-stat"><strong>${chapterCount}</strong><span>chương</span></div>`;
 
         if (isDrive) {
-            summaryEl.innerHTML = `☁️ Trạng thái: <strong><span style="color:#059669;">🟢 Đã kết nối Google Drive</span></strong> • <span data-gdrive-account>Đang lấy tài khoản...</span> • ${countText} • <button id="btn-open-gdrive-auth" type="button" class="btn-xs btn-tool" style="cursor:pointer; margin-left:6px;">🌿 Quản lý Drive</button>`;
+            summaryEl.innerHTML = `<div class="pm-account">
+                    <div class="pm-account-line"><span class="pm-dot pm-on" title="Đã kết nối Google Drive"></span><strong data-gd-email>Đang lấy tài khoản...</strong></div>
+                    <div class="pm-meter"><i data-gd-bar></i></div>
+                    <div class="pm-sub" data-gd-usage>Google Drive</div>
+                </div>${stats}
+                <button id="btn-open-gdrive-auth" type="button" class="pm-drive-btn">🌿 Quản lý Drive</button>`;
         } else {
-            summaryEl.innerHTML = `☁️ Trạng thái: <strong><span style="color:#d97706;">🟡 Lưu ở máy tính</span></strong> • ${countText} • <button id="btn-open-gdrive-auth" type="button" class="btn-xs btn-sage-gdrive-login" style="margin-left:8px; cursor:pointer; font-weight:600;">🌿 Kết nối Google Drive</button>`;
+            summaryEl.innerHTML = `<div class="pm-account">
+                    <div class="pm-account-line"><span class="pm-dot"></span><strong>Đang lưu trên máy này</strong></div>
+                    <div class="pm-sub">Kết nối Google Drive để đồng bộ và sao lưu</div>
+                </div>${stats}
+                <button id="btn-open-gdrive-auth" type="button" class="pm-drive-btn pm-primary">🌿 Kết nối Google Drive</button>`;
         }
         if (isDrive && typeof showDriveAccount === 'function') showDriveAccount();
     }
@@ -958,6 +968,11 @@ function renderMyProjectsListUI() {
 
     if (currentViewStoryId && !findStoryById(currentViewStoryId)) currentViewStoryId = null;
     renderStoryViewBar();
+    const heads = listBody.closest('table')?.querySelectorAll('thead th:not(.proj-batch-th)');
+    if (heads && heads.length > 1) {
+        heads[0].textContent = currentViewStoryId ? 'Tên chương' : 'Tên truyện';
+        heads[1].textContent = currentViewStoryId ? 'Số hàng' : 'Số chương';
+    }
     if (currentViewStoryId) renderChapterRows(listBody);
     else renderStoryRows(listBody);
 

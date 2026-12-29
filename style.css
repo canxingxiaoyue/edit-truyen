@@ -2192,3 +2192,24 @@ body[data-current-theme="aqua"] #table-container::-webkit-scrollbar-thumb:hover 
 #spell-word-list li:last-child { border-bottom: 0; }
 .spell-remove { border: 0; background: transparent; color: inherit; cursor: pointer; opacity: 0.6; }
 .spell-remove:hover { opacity: 1; color: #dc2626; }
+
+/* ===== Hộp "Dự án của tôi" (màu theo giao diện đang chọn) ===== */
+.modal-projects-box { --pm-accent: var(--cell-focus-border, #2563eb); --pm-soft: color-mix(in srgb, var(--pm-accent) 9%, transparent); --pm-line: color-mix(in srgb, var(--pm-accent) 22%, transparent); border-radius: 16px !important; }
+.pm-summary { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 8px 0 12px; }
+.pm-account, .pm-stat { background: var(--pm-soft); border: 1px solid var(--pm-line); border-radius: 12px; padding: 10px 14px; }
+.pm-account { flex: 1; min-width: 240px; }
+.pm-account-line { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; overflow-wrap: anywhere; }
+.pm-dot { width: 9px; height: 9px; flex: none; border-radius: 50%; background: #d97706; }
+.pm-dot.pm-on { background: #059669; }
+.pm-meter { height: 6px; margin: 8px 0 5px; border-radius: 99px; background: var(--pm-line); overflow: hidden; }
+.pm-meter i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--pm-accent); }
+.pm-sub { font-size: 0.76rem; opacity: 0.75; }
+.pm-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 76px; }
+.pm-stat strong { font-size: 1.35rem; line-height: 1.1; color: var(--pm-accent); }
+.pm-stat span { font-size: 0.74rem; opacity: 0.75; }
+.pm-drive-btn { align-self: center; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--pm-accent); background: transparent; color: var(--pm-accent); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.pm-drive-btn:hover, .pm-drive-btn.pm-primary { background: var(--pm-accent); color: var(--cell-focus-bg, #fff); }
+.modal-projects-box .projects-scroll-box { border: 1px solid var(--pm-line); border-radius: 12px; }
+.modal-projects-box .projects-table th { background-color: color-mix(in srgb, var(--pm-accent) 9%, var(--cell-focus-bg, #fff)) !important; font-size: 0.74rem !important; text-transform: uppercase; letter-spacing: 0.04em; }
+.modal-projects-box .projects-table tbody tr:hover td { background-color: var(--pm-soft) !important; }
+.modal-projects-box .btn-proj-main-open { background: var(--pm-accent) !important; color: var(--cell-focus-bg, #fff) !important; border-color: var(--pm-accent) !important; border-radius: 99px !important; }

@@ -139,9 +139,8 @@ body.ws-focus .th-wrapper { flex-direction: row; justify-content: center; gap: 8
 body.ws-focus .th-wrapper { flex-wrap: wrap; row-gap: 2px; }
 body.ws-focus .th-title { white-space: nowrap; }
 
-/* Khung từ điển đang mở chiếm một cột riêng bên phải, không đè lên bảng */
+/* Khung từ điển là cửa sổ nổi trên bảng, không chiếm cột riêng */
 @media screen and (min-width: 769px) {
-    body.ws-dict-docked #edit-tool-section { padding-right: 376px; }
     body .dict-lookup-panel { right: 8px; }
     body .dict-lookup-panel.collapsed { top: auto; bottom: 16px; right: 16px; }
 }
@@ -158,7 +157,6 @@ button > .ic { display: inline-block; vertical-align: -3px; }
 }
 /* Màn hình hẹp hoặc phóng to nhiều: khung từ điển hẹp lại để chừa chỗ cho bảng */
 @media screen and (min-width: 769px) and (max-width: 1199px) {
-    body.ws-dict-docked #edit-tool-section { padding-right: 296px; }
     body .dict-lookup-panel { width: 280px; }
 }
 
@@ -189,7 +187,3 @@ body #table-container #table-body tr.active-row:not(.batch-row-selected) td[data
     box-shadow: inset 0 0 0 3px var(--ws-state-accent), inset 7px 0 0 var(--ws-state-accent) !important;
 }
 
-/* Khung từ điển cao hết cột bên phải, hạn chế phải lăn chuột */
-@media screen and (min-width: 769px) {
-    body .dict-lookup-panel:not(.collapsed) { bottom: 8px; max-height: none; }
-}

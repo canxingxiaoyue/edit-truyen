@@ -12,6 +12,18 @@
     let isPinned = localStorage.getItem('dict_lookup_pinned') !== 'false';
     let isCollapsed = localStorage.getItem('dict_lookup_collapsed') === 'true';
     let isPointerSelecting = false;
+    let selectionSeq = 0;
+    const HAN = /[\u3400-\u9fff]/;
+
+    async function queryTV(word) {
+        if (!window.TVDict || !HAN.test(word) || word.trim().length > 20) return [];
+        try {
+            return await window.TVDict.lookup(word.trim());
+        } catch (err) {
+            console.error(err);
+            return [];
+        }
+    }
 
     // 1. TỰ ĐỘNG TIÊM CSS GIAO DIỆN KHUNG TRA TỪ ĐIỂN
     (function injectStyles() {
@@ -418,7 +430,7 @@
     }
 
     // 5. HIỂN THỊ KẾT QUẢ RA GIAO DIỆN KHUNG (TUYỆT ĐỐI KHÔNG CƯỚP FOCUS CỦA Ô)
-    function displayLookupResults(query) {
+    async function displayLookupResults(query) {
         currentQuery = query || '';
         
         // Cập nhật giá trị ô input nhưng KHÔNG gọi .focus() hoặc .select()
@@ -453,7 +465,11 @@
             }
         }
 
-        const entries = queryAllDictionaries(currentQuery);
+        const asked = currentQuery;
+        const local = queryAllDictionaries(asked);
+        const tv = await queryTV(asked);
+        if (asked !== currentQuery) return; // người dùng đã tra từ khác
+        const entries = tv.length ? [...local.filter(e => e.type !== 'empty'), ...tv] : local;
 
         if (entries.length === 0) {
             resultsContainerEl.innerHTML = `
@@ -591,8 +607,9 @@
     }
 
     // 7. XỬ LÝ TRA CỨU & TỰ ĐỘNG THU GỌN KHI TRA XONG
-    function processSelectedTextLookup(clickedInsideDict = false) {
+    async function processSelectedTextLookup(clickedInsideDict = false) {
         if (isPointerSelecting) return;
+        const seq = ++selectionSeq;
 
         // Hàm tiện ích: Tự động thu gọn khung từ điển
         const tryAutoCollapse = () => {
@@ -657,7 +674,9 @@
         }
 
         // QUY TẮC 3: Kiểm tra mục từ hợp lệ trước khi quyết định mở khung
-        if (!checkHasValidDictionaryEntry(selectedText)) {
+        const found = checkHasValidDictionaryEntry(selectedText) || (await queryTV(selectedText)).length > 0;
+        if (seq !== selectionSeq) return;
+        if (!found) {
             // Không có trong từ điển -> Không mở, tự động thu gọn khung cũ
             tryAutoCollapse();
             return;

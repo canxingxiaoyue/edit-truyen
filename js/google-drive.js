@@ -31,22 +31,37 @@ function callGDriveAuth(action) {
     return fetch(`/api/gdrive-auth?action=${action}`, { method: 'POST', headers: { 'X-Requested-With': 'edit-truyen' } });
 }
 
+function storeToken(token, expiresIn) {
+    accessToken = token;
+    tokenExpiresAt = Date.now() + Number(expiresIn) * 1000;
+    localStorage.setItem('gdrive_access_token', accessToken);
+    localStorage.setItem('gdrive_token_expires', String(tokenExpiresAt));
+}
+
+function invalidateToken() {
+    accessToken = null;
+    tokenExpiresAt = 0;
+    localStorage.removeItem('gdrive_access_token');
+    localStorage.removeItem('gdrive_token_expires');
+}
+
+function hasFreshToken() {
+    return !!accessToken && Date.now() < (tokenExpiresAt - 60000);
+}
+
 function refreshTokenFromServer() {
     if (!refreshingToken) {
         refreshingToken = (async () => {
             try {
                 const res = await callGDriveAuth('token');
                 if (res.status === 401) { // quyền đã bị thu hồi hoặc hết hạn
-                    localStorage.removeItem('gdrive_auto_login');
-                    localStorage.removeItem(SERVER_AUTH_KEY);
+                    promptGDriveRelogin();
                     return null;
                 }
                 if (!res.ok) return null; // lỗi tạm thời: giữ trạng thái đã kết nối
                 const body = await res.json();
-                accessToken = body.access_token;
-                tokenExpiresAt = Date.now() + Number(body.expires_in) * 1000;
-                localStorage.setItem('gdrive_access_token', accessToken);
-                localStorage.setItem('gdrive_token_expires', String(tokenExpiresAt));
+                storeToken(body.access_token, body.expires_in);
+                hideGDriveRelogin();
                 return accessToken;
             } catch (e) {
                 return null;
@@ -58,58 +73,164 @@ function refreshTokenFromServer() {
     return refreshingToken;
 }
 
+// Thư viện Google tải bất đồng bộ: chờ tối đa 4 giây khi vừa mở trang
+async function waitForGoogleLib() {
+    for (let i = 0; i < 40; i++) {
+        if (typeof google !== 'undefined' && google.accounts) return true;
+        await new Promise(r => setTimeout(r, 100));
+    }
+    return false;
+}
+
+// Xin token mới bằng cửa sổ Google. Chỉ chạy MỘT yêu cầu tại một thời điểm.
+function refreshTokenSilently() {
+    if (!refreshingToken) {
+        refreshingToken = (async () => {
+            if (!(await waitForGoogleLib())) return null;
+            return new Promise((resolve) => {
+                const fail = () => { clearTimeout(timeoutId); promptGDriveRelogin(); resolve(null); };
+                const timeoutId = setTimeout(fail, 6000);
+                try {
+                    google.accounts.oauth2.initTokenClient({
+                        client_id: CLIENT_ID,
+                        scope: SCOPES,
+                        callback: (resp) => {
+                            if (resp.error) return fail();
+                            clearTimeout(timeoutId);
+                            storeToken(resp.access_token, resp.expires_in);
+                            hideGDriveRelogin();
+                            resolve(accessToken);
+                        },
+                        error_callback: fail // cửa sổ bị trình duyệt chặn hoặc bị đóng
+                    }).requestAccessToken({ prompt: '' });
+                } catch (e) { fail(); }
+            });
+        })().finally(() => { refreshingToken = null; });
+    }
+    return refreshingToken;
+}
+
 async function getValidToken() {
     if (!isGDriveConnected()) return null;
-    if (accessToken && Date.now() < (tokenExpiresAt - 60000)) return accessToken;
+    if (hasFreshToken()) return accessToken;
+
+    // Tab khác có thể vừa đăng nhập lại
+    accessToken = localStorage.getItem('gdrive_access_token') || null;
+    tokenExpiresAt = Number(localStorage.getItem('gdrive_token_expires')) || 0;
+    if (hasFreshToken()) { hideGDriveRelogin(); return accessToken; }
+
+    // Đang chờ người dùng đăng nhập lại: trả về ngay, không bắt mỗi thao tác chờ thêm
+    if (needsRelogin || !navigator.onLine) return null;
+
     if (localStorage.getItem(SERVER_AUTH_KEY) === 'true') return refreshTokenFromServer();
-
-    return new Promise((resolve) => {
-        if (typeof google === 'undefined' || !google.accounts) { 
-            resolve(null); 
-            return; 
-        }
-
-        // Tăng thời gian chờ lên 6s tránh mạng chậm tự ý logout
-        const timeoutId = setTimeout(() => {
-            resolve(accessToken || null);
-        }, 6000);
-
-        try {
-            const tc = google.accounts.oauth2.initTokenClient({
-                client_id: CLIENT_ID,
-                scope: SCOPES,
-                callback: (resp) => {
-                    clearTimeout(timeoutId);
-                    if (resp.error) {
-                        if (resp.error === 'interaction_required') {
-                            localStorage.removeItem('gdrive_auto_login');
-                        }
-                        resolve(null); 
-                    } else {
-                        accessToken = resp.access_token;
-                        tokenExpiresAt = Date.now() + (Number(resp.expires_in) * 1000);
-                        localStorage.setItem('gdrive_access_token', accessToken);
-                        localStorage.setItem('gdrive_token_expires', String(tokenExpiresAt));
-                        localStorage.setItem('gdrive_auto_login', 'true');
-                        resolve(accessToken);
-                    }
-                }
-            });
-            tc.requestAccessToken({ prompt: '' });
-        } catch (e) { 
-            clearTimeout(timeoutId);
-            resolve(null); 
-        }
-    });
+    return refreshTokenSilently();
 }
+
+// fetch tới Drive: nếu token bị từ chối (401) thì lấy token mới và thử lại 1 lần
+async function driveFetch(url, options) {
+    options = options || {};
+    const res = await fetch(url, options);
+    if (res.status !== 401) return res;
+    invalidateToken();
+    const token = await getValidToken();
+    if (!token) return res;
+    return fetch(url, { ...options, headers: { ...options.headers, 'Authorization': `Bearer ${token}` } });
+}
+
+// =========================================================================
+// HỘP ĐĂNG NHẬP LẠI (tự hiện khi phiên Google Drive hết hạn)
+// =========================================================================
+let needsRelogin = false;
+let serverLoginAvailable = false;
+
+function hideGDriveRelogin() {
+    needsRelogin = false;
+    document.getElementById('modal-gdrive-relogin')?.classList.remove('show');
+}
+
+function promptGDriveRelogin() {
+    if (!isGDriveConnected()) return;
+    needsRelogin = true;
+
+    let box = document.getElementById('modal-gdrive-relogin');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'modal-gdrive-relogin';
+        box.className = 'modal-overlay';
+        box.style.zIndex = '100000';
+        box.innerHTML = `
+            <div class="modal-content" role="dialog" aria-modal="true" style="width:min(420px, 92vw);">
+                <h3>Phiên Google Drive đã hết hạn</h3>
+                <p style="margin-bottom:16px;">Đăng nhập lại để tiếp tục lưu lên Drive. Bài đang làm vẫn được giữ trên máy.</p>
+                <div class="modal-actions" style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+                    <button type="button" class="btn-file" data-relogin="later">Để sau</button>
+                    <button type="button" class="btn-file" data-relogin="redirect" style="display:none;">Đăng nhập bằng cách chuyển trang</button>
+                    <button type="button" class="btn-sage-gdrive-login" data-relogin="login">Đăng nhập lại</button>
+                </div>
+            </div>`;
+        document.body.appendChild(box);
+        box.querySelector('[data-relogin="later"]').addEventListener('click', () => box.classList.remove('show'));
+        box.querySelector('[data-relogin="redirect"]').addEventListener('click', reloginByRedirect);
+        box.querySelector('[data-relogin="login"]').addEventListener('click', reloginNow);
+    }
+    box.classList.add('show');
+
+    // Hỏi trước để lúc bấm nút mở được cửa sổ ngay (không bị trình duyệt chặn)
+    fetch('/api/gdrive-auth?action=status')
+        .then(r => r.ok ? r.json() : null)
+        .then(b => { serverLoginAvailable = !!(b && b.configured); })
+        .catch(() => {});
+}
+
+function reloginByRedirect() {
+    if (typeof flushSave === 'function') flushSave();
+    triggerGoogleRedirectLogin();
+}
+
+function reloginNow() {
+    // Máy chủ đã cấu hình: chuyển trang để từ nay không phải đăng nhập lại mỗi giờ
+    if (serverLoginAvailable || typeof google === 'undefined' || !google.accounts) return reloginByRedirect();
+
+    const showFallback = () => {
+        const btn = document.querySelector('#modal-gdrive-relogin [data-relogin="redirect"]');
+        if (btn) btn.style.display = '';
+    };
+    google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope: SCOPES,
+        callback: (resp) => {
+            if (resp.error) return showFallback();
+            storeToken(resp.access_token, resp.expires_in);
+            onGDriveReconnected();
+        },
+        error_callback: showFallback
+    }).requestAccessToken({ prompt: '' });
+}
+
+async function onGDriveReconnected() {
+    hideGDriveRelogin();
+    driveFolderCache.clear();
+    driveContentCache.clear();
+    if (typeof showToast === 'function') showToast("Đã đăng nhập lại Google Drive!", "var(--btn-success)");
+    updateGDriveModalUI();
+    if (typeof syncHistoryFromDrive === 'function') await syncHistoryFromDrive(true);
+    if (typeof loadSavedProjects === 'function') loadSavedProjects(); // đẩy luôn các chương còn chờ
+}
+
+// Kiểm tra định kỳ và khi quay lại tab, để hộp đăng nhập hiện ngay khi hết hạn
+function checkGDriveSession() {
+    if (document.visibilityState === 'hidden') return;
+    if (isGDriveConnected() && !hasFreshToken() && !needsRelogin) getValidToken();
+}
+setInterval(checkGDriveSession, 30000);
+document.addEventListener('visibilitychange', checkGDriveSession);
 
 function checkUrlForOAuthToken() {
     const result = new URLSearchParams(window.location.search).get('gdrive');
     if (result) {
         history.replaceState(null, '', window.location.pathname);
         if (result === 'ok') {
-            accessToken = null;
-            tokenExpiresAt = 0;
+            invalidateToken();
             localStorage.setItem(SERVER_AUTH_KEY, 'true');
             localStorage.setItem('gdrive_auto_login', 'true');
             refreshTokenFromServer().then(token => {
@@ -175,6 +296,9 @@ function disconnectGDrive() {
         localStorage.removeItem('gdrive_auto_login'); 
         if (localStorage.getItem(SERVER_AUTH_KEY) === 'true') callGDriveAuth('logout').catch(() => {});
         localStorage.removeItem(SERVER_AUTH_KEY);
+        hideGDriveRelogin();
+        driveFolderCache.clear();
+        driveContentCache.clear();
         if (typeof showToast === 'function') showToast("Đã ngắt kết nối Google Drive!", "var(--btn-info)");
         updateGDriveModalUI();
         if (typeof calculateStorageMetrics === 'function') calculateStorageMetrics();
@@ -292,20 +416,50 @@ function resolveDriveFileNameConflict(desiredFullName, existingNamesList) {
     return candidate;
 }
 
-async function getOrCreateFolder(folderName) {
+// ID thư mục không đổi trong phiên: chỉ tra một lần
+const driveFolderCache = new Map();
+function getOrCreateFolder(folderName) {
+    if (!driveFolderCache.has(folderName)) {
+        const p = findOrCreateFolder(folderName).then(id => {
+            if (!id) driveFolderCache.delete(folderName);
+            return id;
+        });
+        driveFolderCache.set(folderName, p);
+    }
+    return driveFolderCache.get(folderName);
+}
+
+// Nội dung file JSON đã tải: chỉ tải lại khi file trên Drive thật sự thay đổi (so md5)
+const driveContentCache = new Map();
+async function driveReadJson(fileId, token) {
+    const headers = { 'Authorization': `Bearer ${token}` };
+    const info = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?fields=md5Checksum`, { headers });
+    if (!info.ok) return { ok: false, status: info.status };
+    const md5 = (await info.json()).md5Checksum;
+    const hit = driveContentCache.get(fileId);
+    if (md5 && hit && hit.md5 === md5) return { ok: true, json: JSON.parse(hit.text) };
+
+    const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, { headers });
+    if (!res.ok) return { ok: false, status: res.status };
+    const text = await res.text();
+    const json = JSON.parse(text);
+    if (md5) driveContentCache.set(fileId, { md5, text });
+    return { ok: true, json };
+}
+
+async function findOrCreateFolder(folderName) {
     const token = await getValidToken();
     if (!token) return null;
 
     try {
         const query = encodeURIComponent(`mimeType='application/vnd.google-apps.folder' and name='${folderName}' and trashed=false`);
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name)&spaces=drive`, {
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name)&spaces=drive`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         
-        if (res.ok) {
-            const data = await res.json();
-            if (data.files && data.files.length > 0) return data.files[0].id;
-        }
+        if (!res.ok) return null; // không tra được thì KHÔNG tạo mới, tránh trùng thư mục
+        const data = await res.json();
+        if (data.files && data.files.length > 0) return data.files[0].id;
 
         const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
             method: 'POST',
@@ -329,7 +483,7 @@ async function gdriveFetchAllFileNames(folderId) {
     try {
         let q = `trashed=false`;
         if (folderId) q += ` and '${folderId}' in parents`;
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&pageSize=1000`, {
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&pageSize=1000`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -351,7 +505,7 @@ async function gdriveListProjects() {
     try {
         let q = `trashed=false and mimeType='application/json'`;
         if (folderId) q += ` and '${folderId}' in parents`;
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,appProperties,modifiedTime)&orderBy=modifiedTime desc&pageSize=1000`, {
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,appProperties,modifiedTime)&orderBy=modifiedTime desc&pageSize=1000`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
 
@@ -417,7 +571,7 @@ async function gdriveSaveProject(projObj) {
         JSON.stringify(projObj) +
         `\r\n--${boundary}--`;
 
-    const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`, {
+    const res = await driveFetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`, {
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${token}`,
@@ -459,7 +613,7 @@ async function gdriveUpdateProject(fileId, projObj) {
         JSON.stringify(projObj) +
         `\r\n--${boundary}--`;
 
-    const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`, {
+    const res = await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`, {
         method: 'PATCH',
         headers: {
             'Authorization': `Bearer ${token}`,
@@ -482,7 +636,7 @@ async function gdriveRenameProject(fileId, newName) {
     };
 
     try {
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}`, {
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}`, {
             method: 'PATCH',
             headers: {
                 'Authorization': `Bearer ${token}`,
@@ -500,10 +654,8 @@ async function gdriveGetProjectContent(fileId) {
     const token = await getValidToken();
     if (!token) return null;
     try {
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (res.ok) return await res.json();
+        const r = await driveReadJson(fileId, token);
+        if (r.ok) return r.json;
     } catch (e) {}
     return null;
 }
@@ -519,7 +671,7 @@ async function gdriveDeleteProject(fileId) {
         const token = await getValidToken();
         if (!token) { await wait(800); continue; }
         try {
-            const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}`, {
+            const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }
             });
@@ -545,7 +697,7 @@ async function gdriveDeleteProject(fileId) {
     try {
         const token = await getValidToken();
         if (token) {
-            const r = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}`, {
+            const r = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}`, {
                 method: 'PATCH',
                 headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ trashed: true })
@@ -566,7 +718,7 @@ async function gdriveDeleteStoryFiles(st) {
     if (token && st.id) {
         try {
             const q = `trashed=false and appProperties has { key='kind' and value='story' } and appProperties has { key='storyId' and value='${String(st.id).replace(/'/g, "\\'")}' }`;
-            const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)&pageSize=100`, {
+            const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)&pageSize=100`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (res.ok) {
@@ -606,7 +758,8 @@ async function gdriveListStories() {
     if (!token) return null;
     const folderId = await getOrCreateFolder(FOLDER_PROJECTS);
     try {
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(_storyFileQuery(folderId))}&fields=files(id,name,appProperties,modifiedTime)&orderBy=modifiedTime desc&pageSize=1000`, {
+        const legacyPromise = gdriveListProjects();
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(_storyFileQuery(folderId))}&fields=files(id,name,appProperties,modifiedTime)&orderBy=modifiedTime desc&pageSize=1000`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         if (!res.ok) return null;
@@ -621,7 +774,7 @@ async function gdriveListStories() {
                 updatedAt: Number(props.updatedAt) || new Date(f.modifiedTime).getTime()
             };
         });
-        const legacy = (await gdriveListProjects()) || [];
+        const legacy = (await legacyPromise) || [];
         return { stories, legacy };
     } catch (e) {}
     return null;
@@ -629,7 +782,7 @@ async function gdriveListStories() {
 
 async function gdriveFindStoryFile(token, folderId, story) {
     try {
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(_storyFileQuery(folderId))}&fields=files(id,name,appProperties)&pageSize=1000`, {
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(_storyFileQuery(folderId))}&fields=files(id,name,appProperties)&pageSize=1000`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         if (!res.ok) return null;
@@ -647,6 +800,7 @@ async function _gdriveUpsertStoryChapters(story, upserts, removeIds, opts) {
     const token = await getValidToken();
     if (!token) return { success: false };
     const folderId = await getOrCreateFolder(FOLDER_PROJECTS);
+    if (!folderId) return { success: false };
 
     let fileId = story.driveFileId || null;
     if (!fileId) {
@@ -657,10 +811,8 @@ async function _gdriveUpsertStoryChapters(story, upserts, removeIds, opts) {
     let remote = null;
     if (fileId) {
         try {
-            const r = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-            if (r.ok) remote = await r.json();
+            const r = await driveReadJson(fileId, token);
+            if (r.ok) remote = r.json;
             else if (r.status === 404) fileId = null;   // file đã bị xóa trên Drive -> tạo lại
             else return { success: false };              // lỗi tạm thời: KHÔNG ghi để tránh mất dữ liệu
         } catch (e) { return { success: false }; }
@@ -675,7 +827,8 @@ async function _gdriveUpsertStoryChapters(story, upserts, removeIds, opts) {
         if (opts.keepNewerRemote && prev && (prev.updatedAt || 0) > (c.updatedAt || 0)) return;
         map.set(c.id, c);
     });
-    const chapters = Array.from(map.values());
+    // Lịch sử đã có file riêng trên Drive, không kèm vào từng chương (làm file phình to)
+    const chapters = Array.from(map.values(), ({ history, ...c }) => c);
 
     let finalName = story.name;
     if (!fileId) {
@@ -700,15 +853,16 @@ async function _gdriveUpsertStoryChapters(story, upserts, removeIds, opts) {
 
     try {
         const url = fileId
-            ? `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`
-            : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
-        const res = await fetch(url, {
+            ? `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart&fields=id,md5Checksum`
+            : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,md5Checksum`;
+        const res = await driveFetch(url, {
             method: fileId ? 'PATCH' : 'POST',
             headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': `multipart/related; boundary=${boundary}` },
             body: multipart
         });
         if (!res.ok) return { success: false };
         const saved = await res.json();
+        if (saved.md5Checksum) driveContentCache.set(saved.id || fileId, { md5: saved.md5Checksum, text: JSON.stringify(body) });
         return { success: true, fileId: saved.id || fileId, savedName: finalName, chapterCount: chapters.length };
     } catch (e) {}
     return { success: false };
@@ -735,7 +889,7 @@ async function gdriveSaveNameQTFile(fileObj) {
     let existingFileId = null;
     try {
         const checkQ = `'${folderId}' in parents and (name='${cleanFileName}' or name='${NAMEQT_PREFIX}${cleanFileName}') and trashed=false`;
-        const checkRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(checkQ)}&fields=files(id,name)`, {
+        const checkRes = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(checkQ)}&fields=files(id,name)`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         if (checkRes.ok) {
@@ -761,7 +915,7 @@ async function gdriveSaveNameQTFile(fileObj) {
     };
 
     if (existingFileId) {
-        const uploadRes = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=media`, {
+        const uploadRes = await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=media`, {
             method: 'PATCH',
             headers: {
                 'Authorization': `Bearer ${token}`,
@@ -770,7 +924,7 @@ async function gdriveSaveNameQTFile(fileObj) {
             body: blob
         });
         if (uploadRes.ok) {
-            await fetch(`https://www.googleapis.com/drive/v3/files/${existingFileId}`, {
+            await driveFetch(`https://www.googleapis.com/drive/v3/files/${existingFileId}`, {
                 method: 'PATCH',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -785,7 +939,7 @@ async function gdriveSaveNameQTFile(fileObj) {
 
     if (folderId) metadata.parents = [folderId];
 
-    const initRes = await fetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable`, {
+    const initRes = await driveFetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable`, {
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${token}`,
@@ -800,7 +954,7 @@ async function gdriveSaveNameQTFile(fileObj) {
     const uploadUri = initRes.headers.get('Location');
     if (!uploadUri) return { success: false };
 
-    const uploadRes = await fetch(uploadUri, {
+    const uploadRes = await driveFetch(uploadUri, {
         method: 'PUT',
         headers: { 'Content-Type': 'text/plain' },
         body: blob
@@ -818,7 +972,7 @@ async function gdriveListNameQTFiles() {
 
     try {
         let q = `'${folderId}' in parents and trashed=false and mimeType != 'application/vnd.google-apps.folder'`;
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,appProperties,size,modifiedTime)&orderBy=name asc&pageSize=1000`, {
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,appProperties,size,modifiedTime)&orderBy=name asc&pageSize=1000`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -835,7 +989,7 @@ async function gdriveDownloadNameQTContent(fileId) {
     const token = await getValidToken();
     if (!token) return null;
     try {
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) return await res.text();
@@ -853,14 +1007,14 @@ async function gdriveDeleteNameQTFile(fileName) {
     try {
         let q = `(name='${NAMEQT_PREFIX}${fileName}' or name='${fileName}') and trashed=false`;
         if (folderId) q += ` and '${folderId}' in parents`;
-        const checkRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)`, {
+        const checkRes = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         if (checkRes.ok) {
             const checkData = await checkRes.json();
             if (checkData.files && checkData.files.length > 0) {
                 for (const f of checkData.files) {
-                    await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}`, {
+                    await driveFetch(`https://www.googleapis.com/drive/v3/files/${f.id}`, {
                         method: 'DELETE',
                         headers: { 'Authorization': `Bearer ${token}` }
                     });
@@ -885,7 +1039,7 @@ async function gdriveSaveHistoryCloud(type, historyArray) {
     let existingId = null;
     try {
         const q = encodeURIComponent(`name='${fileName}' and '${folderId}' in parents and trashed=false`);
-        const checkRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`, {
+        const checkRes = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const checkData = await checkRes.json();
@@ -914,7 +1068,7 @@ async function gdriveSaveHistoryCloud(type, historyArray) {
         ? `https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=multipart`
         : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
 
-    const res = await fetch(url, {
+    const res = await driveFetch(url, {
         method: existingId ? 'PATCH' : 'POST',
         headers: {
             'Authorization': `Bearer ${token}`,
@@ -935,14 +1089,14 @@ async function gdriveLoadHistoryCloud(type) {
     try {
         const fileName = type === 'editor' ? '[LỊCH SỬ] - BanDich.json' : '[LỊCH SỬ] - ThongTin.json';
         const q = encodeURIComponent(`name='${fileName}' and '${folderId}' in parents and trashed=false`);
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`, {
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await res.json();
         
         if (data.files && data.files.length > 0) {
             const fileId = data.files[0].id;
-            const dlRes = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+            const dlRes = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (dlRes.ok) return await dlRes.json();
@@ -964,7 +1118,7 @@ async function gdriveFindVietTatFileId() {
     const cachedId = localStorage.getItem(CACHE_VIETTAT_ID);
     if (cachedId) {
         try {
-            const res = await fetch(`https://www.googleapis.com/drive/v3/files/${cachedId}?fields=id,name,trashed`, {
+            const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${cachedId}?fields=id,name,trashed`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (res.ok) {
@@ -978,7 +1132,7 @@ async function gdriveFindVietTatFileId() {
     // B. Quét tìm trên Drive theo tên file VietTat.json hoặc viettat
     try {
         const q = `(name='${FILE_VIETTAT}' or name='viettat.json' or name='viettat') and trashed=false`;
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc&pageSize=10`, {
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc&pageSize=10`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -1031,7 +1185,7 @@ async function gdriveSaveShortcuts(shortcutsArray) {
 
     // GHI ĐÈ (PATCH) VÀO FILE ĐÃ CÓ (KHÔNG TẠO FILE THỨ 2)
     if (existingFileId) {
-        const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart`, {
+        const res = await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart`, {
             method: 'PATCH',
             headers: {
                 'Authorization': `Bearer ${token}`,
@@ -1049,7 +1203,7 @@ async function gdriveSaveShortcuts(shortcutsArray) {
     // NẾU CHƯA CÓ FILE THÌ TẠO MỚI (POST)
     if (folderId) metadata.parents = [folderId];
 
-    const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`, {
+    const res = await driveFetch(`https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`, {
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${token}`,
@@ -1078,7 +1232,7 @@ async function gdriveLoadShortcuts() {
     }
 
     try {
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -1098,6 +1252,7 @@ async function gdriveLoadShortcuts() {
 // =========================================================================
 window.isGDriveConnected = isGDriveConnected;
 window.getValidToken = getValidToken;
+window.promptGDriveRelogin = promptGDriveRelogin;
 window.triggerGoogleRedirectLogin = triggerGoogleRedirectLogin;
 window.disconnectGDrive = disconnectGDrive;
 window.openGDriveModal = openGDriveModal;

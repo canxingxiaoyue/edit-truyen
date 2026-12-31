@@ -31,10 +31,11 @@ function pushToCloudHistory(type, currentData) {
     clearTimeout(historySyncTimer);
     historySyncTimer = setTimeout(async () => {
         if (typeof isGDriveConnected === 'function' && isGDriveConnected()) {
-            await gdriveSaveHistoryCloud(type, window.appCloudHistory[type]);
-            localStorage.removeItem(type === 'editor' ? 'translationHistory' : 'metadataHistory');
+            const key = type === 'editor' ? 'translationHistory' : 'metadataHistory';
+            if (await gdriveSaveHistoryCloud(type, window.appCloudHistory[type])) localStorage.removeItem(key);
+            else try { localStorage.setItem(key, JSON.stringify(window.appCloudHistory[type].slice(-30))); } catch(e) {}
         } else {
-            try { localStorage.setItem(type === 'editor' ? 'translationHistory' : 'metadataHistory', JSON.stringify(histArray)); } catch(e) {}
+            try { localStorage.setItem(type === 'editor' ? 'translationHistory' : 'metadataHistory', JSON.stringify(histArray.slice(-30))); } catch(e) {}
         }
     }, 10000);
 }
@@ -44,23 +45,23 @@ async function forceSyncHistoryToCloud() {
     clearTimeout(historySyncTimer);
     if (typeof isGDriveConnected === 'function' && isGDriveConnected()) {
         if (window.appCloudHistory.editor.length > 0) {
-            await gdriveSaveHistoryCloud('editor', window.appCloudHistory.editor);
-            localStorage.removeItem('translationHistory');
+            if (await gdriveSaveHistoryCloud('editor', window.appCloudHistory.editor)) localStorage.removeItem('translationHistory');
+            else try { localStorage.setItem('translationHistory', JSON.stringify(window.appCloudHistory.editor.slice(-30))); } catch(e) {}
         }
         if (window.appCloudHistory.meta.length > 0) {
-            await gdriveSaveHistoryCloud('meta', window.appCloudHistory.meta);
-            localStorage.removeItem('metadataHistory');
+            if (await gdriveSaveHistoryCloud('meta', window.appCloudHistory.meta)) localStorage.removeItem('metadataHistory');
+            else try { localStorage.setItem('metadataHistory', JSON.stringify(window.appCloudHistory.meta.slice(-30))); } catch(e) {}
         }
     } else {
         try {
-            if (window.appCloudHistory.editor.length > 0) localStorage.setItem('translationHistory', JSON.stringify(window.appCloudHistory.editor));
-            if (window.appCloudHistory.meta.length > 0) localStorage.setItem('metadataHistory', JSON.stringify(window.appCloudHistory.meta));
+            if (window.appCloudHistory.editor.length > 0) localStorage.setItem('translationHistory', JSON.stringify(window.appCloudHistory.editor.slice(-30)));
+            if (window.appCloudHistory.meta.length > 0) localStorage.setItem('metadataHistory', JSON.stringify(window.appCloudHistory.meta.slice(-30)));
         } catch(e) {}
     }
 }
 
 // HÀM KÉO LỊCH SỬ TỪ GOOGLE DRIVE XUỐNG MÁY
-async function syncHistoryFromDrive() {
+async function syncHistoryFromDrive(keepLocal) {
     if (typeof isGDriveConnected !== 'function' || !isGDriveConnected()) {
         try { window.appCloudHistory.editor = JSON.parse(localStorage.getItem('translationHistory')) || []; } catch(e) { window.appCloudHistory.editor = []; }
         try { window.appCloudHistory.meta = JSON.parse(localStorage.getItem('metadataHistory')) || []; } catch(e) { window.appCloudHistory.meta = []; }
@@ -73,8 +74,14 @@ async function syncHistoryFromDrive() {
         const ed = await gdriveLoadHistoryCloud('editor');
         const mt = await gdriveLoadHistoryCloud('meta');
         
-        if (ed && Array.isArray(ed)) window.appCloudHistory.editor = ed;
-        if (mt && Array.isArray(mt)) window.appCloudHistory.meta = mt;
+        // Sau khi đăng nhập lại: giữ cả các mốc lịch sử tạo trong lúc mất kết nối
+        const merge = (remote, local) => {
+            if (keepLocal !== true) return remote;
+            const seen = new Set(remote.map(h => h.timestamp));
+            return remote.concat(local.filter(h => !seen.has(h.timestamp))).sort((a, b) => a.timestamp - b.timestamp);
+        };
+        if (ed && Array.isArray(ed)) window.appCloudHistory.editor = merge(ed, window.appCloudHistory.editor);
+        if (mt && Array.isArray(mt)) window.appCloudHistory.meta = merge(mt, window.appCloudHistory.meta);
         
         if (typeof showToast === 'function') showToast("Đã nạp xong Lịch sử từ Google Drive!", "var(--btn-success)");
         
@@ -116,7 +123,7 @@ async function deleteHistoryEntry(type, timestamp) {
             await gdriveSaveHistoryCloud(type, window.appCloudHistory[type]);
             if (typeof showToast === 'function') showToast("Đã xóa và đồng bộ với Google Drive!", "var(--btn-success)");
         } else {
-            localStorage.setItem(type === 'editor' ? 'translationHistory' : 'metadataHistory', JSON.stringify(window.appCloudHistory[type]));
+            localStorage.setItem(type === 'editor' ? 'translationHistory' : 'metadataHistory', JSON.stringify(window.appCloudHistory[type].slice(-30)));
             if (typeof showToast === 'function') showToast("Đã xóa bản sao lưu ở máy!", "var(--btn-danger)");
         }
     }
@@ -134,7 +141,7 @@ async function deleteHistoryByDate(type, dateStr, entriesToDelete) {
             await gdriveSaveHistoryCloud(type, window.appCloudHistory[type]);
             if (typeof showToast === 'function') showToast(`Đã xóa sạch lịch sử ngày ${dateStr} trên Drive!`, "var(--btn-success)");
         } else {
-            localStorage.setItem(type === 'editor' ? 'translationHistory' : 'metadataHistory', JSON.stringify(window.appCloudHistory[type]));
+            localStorage.setItem(type === 'editor' ? 'translationHistory' : 'metadataHistory', JSON.stringify(window.appCloudHistory[type].slice(-30)));
             if (typeof showToast === 'function') showToast(`Đã xóa sạch lịch sử ngày ${dateStr}!`, "var(--btn-danger)");
         }
     }

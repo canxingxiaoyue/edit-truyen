@@ -48,24 +48,19 @@ function toProjectSummary(proj) {
 // 1. LƯU VÀ ĐỌC NỘI DUNG DỰ ÁN CỤC BỘ (CHỐNG TRÀN BỘ NHỚ LOCALSTORAGE)
 function saveLocalProjectContent(id, fullProjObj) {
     if (!id || !fullProjObj) return;
+    const { history, ...slim } = fullProjObj; // lịch sử được lưu riêng, không kèm vào chương
+    fullProjObj = slim;
     try {
-        localStorage.setItem('proj_content_' + id, JSON.stringify(fullProjObj));
+        window.chapterStore.save(id, JSON.stringify(fullProjObj));
     } catch (e) {
-        console.warn("[ProjectManager] LocalStorage đầy, tiến hành tối ưu dung lượng:", e);
-        try {
-            // Nếu đầy bộ nhớ, lược bỏ bớt lịch sử phụ để đảm bảo lưu trọn vẹn 100% văn bản dịch
-            const cleanObj = { ...fullProjObj, history: null };
-            localStorage.setItem('proj_content_' + id, JSON.stringify(cleanObj));
-        } catch (err) {
-            console.error("[ProjectManager] Không thể lưu nội dung dự án:", err);
-        }
+        console.error("[ProjectManager] LocalStorage đầy, không thể lưu nội dung dự án:", e);
     }
 }
 
 function getLocalProjectContent(id) {
     if (!id) return null;
     try {
-        const raw = localStorage.getItem('proj_content_' + id);
+        const raw = window.chapterStore.get(id);
         if (raw) return JSON.parse(raw);
     } catch (e) {
         console.error("[ProjectManager] Lỗi đọc content dự án:", e);
@@ -76,7 +71,7 @@ function getLocalProjectContent(id) {
 function removeLocalProjectContent(id) {
     if (!id) return;
     try {
-        localStorage.removeItem('proj_content_' + id);
+        window.chapterStore.remove(id);
     } catch (e) {}
 }
 
@@ -336,6 +331,31 @@ async function fetchRemoteProjectContent(id) {
     return null;
 }
 
+// Chương đã lưu vào máy nhưng chưa lên được Drive: đẩy lại sau khi kết nối lại
+const PENDING_KEY = 'gdrivePendingChapters';
+function getPendingChapters() {
+    try { return JSON.parse(localStorage.getItem(PENDING_KEY)) || []; } catch (e) { return []; }
+}
+function setPendingChapter(id, pending) {
+    const list = getPendingChapters().filter(x => x !== id);
+    if (pending) list.push(id);
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify(list)); } catch (e) {}
+}
+async function flushPendingChapters() {
+    for (const id of getPendingChapters()) {
+        const sum = localSavedProjectsCache.find(p => p.id === id);
+        const st = sum ? findStoryById(sum.storyId) : null;
+        const full = sum ? getLocalProjectContent(id) : null;
+        if (!st || !full) { setPendingChapter(id, false); continue; }
+        // keepNewerRemote: không đè bản mới hơn được sửa từ thiết bị khác
+        const r = await gdriveUpsertStoryChapters(st, [full], [], { keepNewerRemote: true });
+        if (!r || !r.success) return;
+        st.driveFileId = r.fileId;
+        persistStories();
+        setPendingChapter(id, false);
+    }
+}
+
 async function pushChapterToDrive(projObj) {
     if (!isDriveOn() || typeof gdriveUpsertStoryChapters !== 'function') return { success: false };
     const st = findStoryById(projObj.storyId);
@@ -346,6 +366,7 @@ async function pushChapterToDrive(projObj) {
         if (r.savedName) st.name = r.savedName;
         st.updatedAt = Date.now();
         persistStories();
+        setPendingChapter(projObj.id, false);
     }
     return r || { success: false };
 }
@@ -474,6 +495,7 @@ async function syncStoriesFromDrive() {
             if (st.driveFileId && !st.remoteMerged) await mergeRemoteStoryChapters(st);
             await pushStoryToDrive(st);
         }
+        await flushPendingChapters();
         renderMyProjectsListUI();
     } catch (e) {
         console.warn("[ProjectManager] Đồng bộ truyện từ Drive:", e);
@@ -891,7 +913,9 @@ async function saveProjectToCloudAndLocal(projObj) {
         } catch (err) {
             console.error("[ProjectManager] Lỗi upload Drive:", err);
         }
+        setPendingChapter(projObj.id, true);
         showToast("Đã lưu an toàn vào máy (Chưa đồng bộ được Drive)!", "var(--btn-warning)");
+        if (typeof getValidToken === 'function' && !(await getValidToken())) window.promptGDriveRelogin?.();
     } else {
         showToast(`Đã lưu "${projObj.name}" vào máy!`, 'var(--btn-success)');
     }
@@ -1337,7 +1361,7 @@ async function handleReplaceProjectData(projId) {
     showToast(`Đang thay thế dữ liệu dự án "${proj.name}"...`, "var(--btn-info)");
 
     if (typeof syncActiveCellToData === 'function') syncActiveCellToData();
-    if (typeof forceSyncHistoryToCloud === 'function') await forceSyncHistoryToCloud();
+    if (typeof forceSyncHistoryToCloud === 'function') forceSyncHistoryToCloud().catch(e => console.warn('Lỗi đồng bộ lịch sử:', e));
 
     const titleVal = (typeof chapterTitle !== 'undefined' && chapterTitle) ? chapterTitle.trim() : proj.name;
     const storyTitleVal = (typeof metadata !== 'undefined' && metadata.title) ? metadata.title.trim() : '';
@@ -1371,8 +1395,11 @@ async function handleReplaceProjectData(projId) {
 
     saveLocalProjectContent(projId, updatedProjObj);
 
+    let driveFailed = false;
     if (isDriveOn()) {
-        await pushChapterToDrive(updatedProjObj);
+        const r = await pushChapterToDrive(updatedProjObj);
+        driveFailed = !r || !r.success;
+        if (driveFailed) setPendingChapter(projId, true);
     }
 
     const idx = localSavedProjectsCache.findIndex(p => p.id === projId);
@@ -1383,7 +1410,12 @@ async function handleReplaceProjectData(projId) {
 
     renderMyProjectsListUI();
     calculateStorageMetrics();
-    showToast(`Đã thay thế dữ liệu dự án "${proj.name}" thành công!`, "var(--btn-success)");
+    if (driveFailed) {
+        showToast(`Đã thay thế "${proj.name}" trên máy (chưa đồng bộ được Drive)!`, "var(--btn-warning)");
+        window.promptGDriveRelogin?.();
+    } else {
+        showToast(`Đã thay thế dữ liệu dự án "${proj.name}" thành công!`, "var(--btn-success)");
+    }
 }
 
 // F. XÓA DỰ ÁN
@@ -1559,7 +1591,7 @@ async function saveCurrentAsProject() {
         else return;
     }
 
-    if (typeof forceSyncHistoryToCloud === 'function') await forceSyncHistoryToCloud();
+    if (typeof forceSyncHistoryToCloud === 'function') forceSyncHistoryToCloud().catch(e => console.warn('Lỗi đồng bộ lịch sử:', e));
 
     if (isNewStory && isDriveOn()) await pushStoryToDrive(story);
 
@@ -1921,8 +1953,10 @@ function initProjectManagerEvents() {
     }, { passive: true });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    await window.chapterStore.ready; // đọc xong kho chương rồi mới khởi động
     try { initProjectManagerEvents(); } catch (e) { console.error("Lỗi Project Manager:", e); }
+    await window.restoreDraft();
 });
 
 // XUẤT CÁC HÀM TOÀN CỤC

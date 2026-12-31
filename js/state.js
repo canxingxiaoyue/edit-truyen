@@ -239,11 +239,13 @@ function restoreActiveStateFromStorage() {
     }
 }
 
+let toastTimer = null;
 function showToast(message, bgColor = '#10b981') {
     const toast = document.getElementById('toast');
     if (!toast) return;
     toast.innerText = message;
     toast.style.backgroundColor = bgColor;
     toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
 }

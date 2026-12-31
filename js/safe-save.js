@@ -16,17 +16,66 @@
         });
     };
 
+    // Chỉ báo đầy bộ nhớ đúng 1 lần (ghi nhớ trong IndexedDB, tải lại trang không báo nữa)
+    // Kho dự phòng cho nội dung chương khi localStorage đầy
+    const overflow = new Map(); // id -> { json, pending }
+    const ready = run('readonly', s => s.getAllKeys()).then(keys => Promise.all(
+        keys.filter(k => String(k).startsWith('proj_')).map(async k => {
+            const json = await run('readonly', s => s.get(k));
+            const id = k.slice(5);
+            if (!overflow.has(id)) overflow.set(id, { json, pending: false });
+        })
+    )).catch(e => console.error('Lỗi đọc kho chương:', e));
+
+    window.chapterStore = {
+        ready,
+        save(id, json) {
+            const key = 'proj_content_' + id;
+            try {
+                localStorage.setItem(key, json);
+                overflow.delete(String(id));
+                run('readwrite', s => s.delete('proj_' + id)).catch(console.error);
+            } catch (e) {
+                const entry = { json, pending: true };
+                overflow.set(String(id), entry);
+                run('readwrite', s => s.put(json, 'proj_' + id)).then(() => {
+                    // Chỉ xóa bản cũ khi bản mới đã ghi xong và chưa bị thay thế
+                    if (overflow.get(String(id)) !== entry) return;
+                    entry.pending = false;
+                    localStorage.removeItem(key);
+                    warnOnce().catch(console.error);
+                }).catch(() => showToast('Không lưu được chương! Hãy bấm Lưu file ngay.', 'var(--btn-danger)'));
+            }
+        },
+        get(id) {
+            const entry = overflow.get(String(id));
+            if (entry && entry.pending) return entry.json;
+            return localStorage.getItem('proj_content_' + id) || (entry ? entry.json : null);
+        },
+        remove(id) {
+            overflow.delete(String(id));
+            localStorage.removeItem('proj_content_' + id);
+            run('readwrite', s => s.delete('proj_' + id)).catch(console.error);
+        }
+    };
+
     let warned = false;
+    async function warnOnce() {
+        if (warned) return;
+        warned = true;
+        if (await run('readonly', s => s.get('warned'))) return;
+        showToast('Bộ nhớ trình duyệt đã đầy. Hãy bấm Lưu file để có bản dự phòng.', 'var(--btn-warning)');
+        await run('readwrite', s => s.put(true, 'warned'));
+    }
     function backup() {
         try {
             localStorage.setItem('translationData', JSON.stringify(data));
             run('readwrite', s => s.delete('current')).catch(console.error);
         } catch (e) {
             const draft = { data, chapterTitle, currentProjectId };
-            run('readwrite', s => s.put(draft, 'current')).then(() => {
-                if (!warned) showToast('Bộ nhớ trình duyệt đã đầy. Hãy bấm Lưu file để có bản dự phòng.', 'var(--btn-warning)');
-                warned = true;
-            }).catch(() => showToast('Không tự lưu được! Hãy bấm Lưu file ngay.', 'var(--btn-danger)'));
+            run('readwrite', s => s.put(draft, 'current'))
+                .then(() => warnOnce().catch(console.error))
+                .catch(() => showToast('Không tự lưu được! Hãy bấm Lưu file ngay.', 'var(--btn-danger)'));
         }
     }
 
@@ -35,7 +84,7 @@
         if (original) window[name] = (...args) => { original(...args); backup(); };
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
+    window.restoreDraft = async () => {
         try {
             const draft = await run('readonly', s => s.get('current'));
             if (!draft) return;
@@ -46,5 +95,5 @@
             if (input) input.value = chapterTitle;
             renderTable();
         } catch (e) { console.error('Lỗi đọc bản nháp:', e); }
-    });
+    };
 })();

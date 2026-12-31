@@ -3,7 +3,7 @@
     const KEY = 'dict_lookup_size';
     const style = document.createElement('style');
     style.textContent = `
-        #dict-lookup-panel.sized { width: var(--dw) !important; }
+        #dict-lookup-panel.sized { width: var(--dw) !important; transition: none; }
         #dict-lookup-panel.sized:not(.collapsed) { height: var(--dh) !important; max-height: calc(100vh - 20px) !important; }
         #dict-lookup-panel .dict-results-scroll { min-height: 0; }
         #dict-resize { position: absolute; left: 0; bottom: 0; width: 18px; height: 18px; cursor: nesw-resize; touch-action: none; z-index: 2;
